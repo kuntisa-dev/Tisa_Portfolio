@@ -15,7 +15,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label="Toggle dark mode"
-      className="btn btn-plain px-3 py-2.5"
+      className="btn btn-plain px-2.5 py-1.5 sm:px-3 sm:py-2.5"
     >
       {/* sun in dark mode, moon in light mode — swapped by CSS so it never mismatches on load */}
       <svg className="hidden [[data-theme=dark]_&]:block" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square" aria-hidden>

@@ -4,7 +4,7 @@ import { Trophy } from "./work";
 
 export function Journey() {
   return (
-    <section id="awards" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section id="awards" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
       <SectionTitle index="02" en="Experience" km="បទពិសោធន៍" accent="yellow" />
 
       {achievements.map((a) => (

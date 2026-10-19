@@ -56,7 +56,7 @@ const tilts = ["-1deg", "0.8deg", "0.6deg", "-0.8deg"];
 
 export function Skills() {
   return (
-    <section id="skills" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section id="skills" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
       <SectionTitle index="03" en="Skills" km="ជំនាញ" accent="blue" />
 
       <div className="grid gap-10 lg:grid-cols-2">

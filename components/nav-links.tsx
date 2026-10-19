@@ -53,7 +53,7 @@ export function NavLinks({ variant }: { variant: "desktop" | "mobile" }) {
   const base =
     variant === "desktop"
       ? "label block border-[2px] px-3 py-2 transition-colors duration-150"
-      : "label block border-[2px] px-1.5 py-1.5 text-[11px] transition-colors duration-150 min-[375px]:px-2 min-[375px]:text-[12px]";
+      : "label block border-[2px] px-1.5 py-1 text-[11px] transition-colors duration-150 min-[375px]:px-2 min-[375px]:text-[12px]";
 
   return links.map((l) => {
     const on = active === l.href;

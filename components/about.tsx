@@ -4,7 +4,7 @@ import { SectionTitle } from "./section-title";
 
 export function About() {
   return (
-    <section id="about" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section id="about" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
       <SectionTitle index="01" en="About me" km="អំពីខ្ញុំ" accent="pink" />
 
       <div className="grid items-start gap-10 lg:grid-cols-2">

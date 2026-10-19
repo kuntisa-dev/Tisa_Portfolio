@@ -4,10 +4,10 @@ import { ThemeToggle } from "./theme-toggle";
 
 export function Nav() {
   return (
-    <header className="sticky top-0 z-50 px-4 pt-4 sm:px-6">
+    <header className="sticky top-0 z-50 px-3 pt-2 sm:px-6 sm:pt-4">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 border-[3px] border-ink bg-surface px-3 py-3 sm:gap-x-4 sm:px-4 shadow-[6px_6px_0_var(--ink)]"
+        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-2 border-[3px] border-ink bg-surface px-3 py-2 shadow-[4px_4px_0_var(--ink)] sm:gap-x-4 sm:px-4 sm:py-3 sm:shadow-[6px_6px_0_var(--ink)]"
       >
         <a href="#top" aria-label="Tisa, back to top">
           <Logo />
@@ -17,11 +17,11 @@ export function Nav() {
         </ul>
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle />
-          <a href="#contact" className="btn px-4 py-2.5 text-[15px]">
+          <a href="#contact" className="btn px-3 py-1.5 text-[14px] sm:px-4 sm:py-2.5 sm:text-[15px]">
             Hire me
           </a>
         </div>
-        <ul className="-mx-3 mt-3 flex w-[calc(100%+1.5rem)] justify-between overflow-x-auto border-t-[3px] border-ink px-2 pt-2 [scrollbar-width:none] md:hidden">
+        <ul className="-mx-3 mt-2 flex w-[calc(100%+1.5rem)] justify-between overflow-x-auto border-t-[3px] border-ink px-2 pt-1.5 [scrollbar-width:none] md:hidden">
           <NavLinks variant="mobile" />
         </ul>
       </nav>

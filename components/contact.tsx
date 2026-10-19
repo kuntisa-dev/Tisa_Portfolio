@@ -3,7 +3,7 @@ import { IdBadge } from "./id-badge";
 
 export function Contact() {
   return (
-    <section id="contact" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section id="contact" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
       <div className="brutal relative grid gap-12 bg-yellow p-6 text-on-accent sm:p-14 lg:grid-cols-[1fr_auto] lg:gap-10">
         <p className="label tag absolute -top-4 left-6 sm:left-8 bg-surface text-ink">05 · Contact</p>
         <div className="min-w-0">
