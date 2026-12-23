@@ -1,6 +1,6 @@
 /* Tisa Neobrutal — design tokens
-   Fonts are loaded with next/font in app/layout.tsx, which sets the
-   --font-*-src variables used below. */
+   app/layout.tsx imports Kantumruy Pro from Fontsource and loads the
+   remaining fonts with next/font. */
 
 :root {
   /* color — light */
@@ -15,6 +15,7 @@
   --on-accent: #111111;
 
   /* type */
+  --font-kantumruy-src: "Kantumruy Pro Variable";
   --font-display: var(--font-archivo-src), "Archivo Black", "Arial Black", system-ui, sans-serif;
   --font-sans: var(--font-grotesk-src), "Space Grotesk", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-src), "JetBrains Mono", ui-monospace, monospace;

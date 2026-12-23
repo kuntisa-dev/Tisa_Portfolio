@@ -5,7 +5,6 @@ import {
   Courier_Prime,
   JetBrains_Mono,
   Jersey_10,
-  Kantumruy_Pro,
   Koulen,
   Moul,
   Mrs_Saint_Delafield,
@@ -15,6 +14,7 @@ import {
   Ultra,
   UnifrakturMaguntia,
 } from "next/font/google";
+import "@fontsource-variable/kantumruy-pro";
 import "./globals.css";
 
 const archivo = Archivo_Black({ variable: "--font-archivo-src", weight: "400", subsets: ["latin"] });
@@ -22,7 +22,6 @@ const grotesk = Space_Grotesk({ variable: "--font-grotesk-src", weight: ["400", 
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains-src", weight: ["400", "700"], subsets: ["latin"] });
 const jersey = Jersey_10({ variable: "--font-jersey-src", weight: "400", subsets: ["latin"] });
 const silkscreen = Silkscreen({ variable: "--font-pixel-src", weight: ["400", "700"], subsets: ["latin"] });
-const kantumruy = Kantumruy_Pro({ variable: "--font-kantumruy-src", weight: ["400", "500", "700"], subsets: ["khmer"] });
 // the hero's newspaper clipping: masthead, headline and story
 const moul = Moul({ variable: "--font-moul-src", weight: "400", subsets: ["khmer"] });
 const newsreader = Newsreader({ variable: "--font-newsreader-src", style: ["normal", "italic"], subsets: ["latin"] });
@@ -65,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${archivo.variable} ${grotesk.variable} ${jetbrains.variable} ${kantumruy.variable} ${silkscreen.variable} ${jersey.variable} ${moul.variable} ${newsreader.variable} ${unifraktur.variable} ${koulen.variable} ${ultra.variable} ${courier.variable} ${signature.variable} ${caveat.variable} antialiased`}
+      className={`${archivo.variable} ${grotesk.variable} ${jetbrains.variable} ${silkscreen.variable} ${jersey.variable} ${moul.variable} ${newsreader.variable} ${unifraktur.variable} ${koulen.variable} ${ultra.variable} ${courier.variable} ${signature.variable} ${caveat.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
