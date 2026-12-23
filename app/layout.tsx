@@ -47,15 +47,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFF6E5" },
-    { media: "(prefers-color-scheme: dark)", color: "#141414" },
-  ],
+  themeColor: "#FFF6E5",
 };
 
-// Set the theme before paint so there is no flash of the wrong theme.
+// Keep the light default unless the visitor explicitly chose dark mode.
 // Also decide whether the intro plays: on every load, except for visitors who prefer reduced motion.
-const themeScript = `try{var t=localStorage.getItem("theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}
+const themeScript = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
 try{document.documentElement.dataset.intro=matchMedia("(prefers-reduced-motion: reduce)").matches?"skip":"play"}catch(e){document.documentElement.dataset.intro="skip"}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -1,10 +1,20 @@
 "use client";
 
+import { useEffect } from "react";
+
+function syncBrowserColor() {
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--paper").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+}
+
 export function ThemeToggle() {
+  useEffect(syncBrowserColor, []);
+
   function toggle() {
     const root = document.documentElement;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
+    syncBrowserColor();
     try {
       localStorage.setItem("theme", next);
     } catch {}
