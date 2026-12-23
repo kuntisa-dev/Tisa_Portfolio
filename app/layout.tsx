@@ -1,5 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo_Black, JetBrains_Mono, Jersey_10, Kantumruy_Pro, Silkscreen, Space_Grotesk } from "next/font/google";
+import {
+  Archivo_Black,
+  Caveat,
+  Courier_Prime,
+  JetBrains_Mono,
+  Jersey_10,
+  Kantumruy_Pro,
+  Koulen,
+  Moul,
+  Mrs_Saint_Delafield,
+  Newsreader,
+  Silkscreen,
+  Space_Grotesk,
+  Ultra,
+  UnifrakturMaguntia,
+} from "next/font/google";
 import "./globals.css";
 
 const archivo = Archivo_Black({ variable: "--font-archivo-src", weight: "400", subsets: ["latin"] });
@@ -8,13 +23,25 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains-src", weight: ["4
 const jersey = Jersey_10({ variable: "--font-jersey-src", weight: "400", subsets: ["latin"] });
 const silkscreen = Silkscreen({ variable: "--font-pixel-src", weight: ["400", "700"], subsets: ["latin"] });
 const kantumruy = Kantumruy_Pro({ variable: "--font-kantumruy-src", weight: ["400", "500", "700"], subsets: ["khmer"] });
+// the hero's newspaper clipping: masthead, headline and story
+const moul = Moul({ variable: "--font-moul-src", weight: "400", subsets: ["khmer"] });
+const newsreader = Newsreader({ variable: "--font-newsreader-src", style: ["normal", "italic"], subsets: ["latin"] });
+const unifraktur = UnifrakturMaguntia({ variable: "--font-unifraktur-src", weight: "400", subsets: ["latin"] });
+// the hero: the krama greeting, the wood-type headline and the typed job label
+const koulen = Koulen({ variable: "--font-koulen-src", weight: "400", subsets: ["khmer"] });
+const ultra = Ultra({ variable: "--font-ultra-src", weight: "400", subsets: ["latin"] });
+const courier = Courier_Prime({ variable: "--font-courier-src", weight: "700", subsets: ["latin"] });
+// handwriting in the project viewer's exercise book
+const caveat = Caveat({ variable: "--font-caveat-src", weight: ["500", "700"], subsets: ["latin"] });
+// the signature on the contact ID card
+const signature = Mrs_Saint_Delafield({ variable: "--font-signature-src", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sao Kuntisa (Tisa) — Full Stack Developer",
+  title: "Sao Kuntisa (Tisa) — Junior Software Developer",
   description:
-    "Full stack developer with a frontend specialty, and Software Development student at Norton University, Phnom Penh. Builds modern web apps end to end with React, Next.js, Laravel and Flask.",
+    "Junior software developer with a frontend specialty, and Software Development student at Norton University, Phnom Penh. Builds modern web apps end to end with React, Next.js, Laravel and Flask.",
   openGraph: {
-    title: "Sao Kuntisa (Tisa) — Full Stack Developer",
+    title: "Sao Kuntisa (Tisa) — Junior Software Developer",
     description: "A developer who loves turning ideas into reality.",
     type: "website",
   },
@@ -38,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${archivo.variable} ${grotesk.variable} ${jetbrains.variable} ${kantumruy.variable} ${silkscreen.variable} ${jersey.variable} antialiased`}
+      className={`${archivo.variable} ${grotesk.variable} ${jetbrains.variable} ${kantumruy.variable} ${silkscreen.variable} ${jersey.variable} ${moul.variable} ${newsreader.variable} ${unifraktur.variable} ${koulen.variable} ${ultra.variable} ${courier.variable} ${signature.variable} ${caveat.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

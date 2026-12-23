@@ -12,6 +12,8 @@
   --color-blue: var(--blue);
   --color-mint: var(--mint);
   --color-on-accent: var(--on-accent);
+  --color-krama-red: var(--krama-red);
+  --color-krama-paper: var(--krama-paper);
   --font-km: var(--font-khmer);
   --font-heading: var(--font-display);
 }
@@ -30,9 +32,15 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
-  /* corkboard dot grid */
-  background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+  /* printed paper: grain, corkboard dot grid, and a faint layout grid every fourth dot */
+  --grid-line: color-mix(in srgb, var(--ink) 5%, transparent);
+  background-image:
+    var(--grain),
+    radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.2px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 180px 180px, 22px 22px, 88px 88px, 88px 88px;
+  background-position: 0 0, 0 0, -11px -11px, -11px -11px;
 }
 
 ::selection { background: var(--yellow); color: var(--on-accent); }
@@ -41,6 +49,8 @@ body {
   outline: var(--border-thick) solid var(--blue);
   outline-offset: 3px;
 }
+/* the intro ticket has notches cut in its sides; keep its ring clear of them */
+.intro-ticket:focus-visible { outline-offset: 10px; }
 
 @layer components {
 /* responsive type scale on top of the token styles */
@@ -70,7 +80,7 @@ body {
   transform: rotate(0deg) translate(var(--offset-md), var(--offset-md));
 }
 
-/* a strip of masking tape across the top of a sticker */
+/* a strip of krama tape across the top of a sticker */
 .tape::before {
   content: "";
   position: absolute;
@@ -79,8 +89,8 @@ body {
   width: 96px;
   height: 26px;
   transform: translateX(-50%) rotate(-3deg);
-  background: color-mix(in srgb, var(--yellow) 70%, transparent);
-  border: var(--border-thin) solid var(--ink);
+  background: var(--krama) 0 0 / 10px 10px, var(--krama-paper);
+  border: var(--border-thin) solid var(--on-accent);
   z-index: 2;
 }
 
@@ -123,41 +133,14 @@ body {
   to { transform: translateX(-50%); }
 }
 .marquee-track { animation: marquee 32s linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
 
 @keyframes blink { 50% { opacity: 0.25; } }
 .status-dot { animation: blink 1.4s steps(1) infinite; }
 
-/* ---------- hero photo board ---------- */
-.stud {
-  --stud-hi: inset 0 0 0 3px color-mix(in srgb, var(--surface) 55%, transparent);
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  border: var(--border-thin) solid var(--ink);
-  box-shadow: var(--stud-hi);
-}
-/* the car presses each stud flat as it drives over; it pops back up behind the car.
-   Same 14s loop as `drive`; each stud's delay is set inline from where it sits on the border. */
-.stud-press { animation: stud-press 14s linear infinite; }
-@keyframes stud-press {
-  0%        { scale: 1;    box-shadow: var(--stud-hi); }
-  1%, 8.5%  { scale: 0.7;  box-shadow: inset 0 0 0 8px var(--ink); }
-  10%       { scale: 1.3;  box-shadow: var(--stud-hi); }
-  12%, 100% { scale: 1;    box-shadow: var(--stud-hi); }
-}
-
-/* pop-art misprint of the photo: a halftone pink silhouette offset behind it */
-.pop-shadow {
-  position: absolute;
-  /* the photo's box (pt-6), nudged left and down; offset with inset so GSAP's x/y stay free for the mouse */
-  inset: 32px 16px -8px -16px;
-  background-color: var(--pink);
-  background-image: radial-gradient(color-mix(in srgb, var(--on-accent) 30%, transparent) 1.3px, transparent 1.6px);
-  background-size: 6px 6px;
-  mask: url("/tisa-silhouette.webp") bottom center / contain no-repeat;
-}
-
-/* split-flap label: words stack in one cell (so the tag keeps the widest word's size) and flip in steps */
+/* ---------- hero photo stamp ---------- */
+/* split-flap label: words stack in one cell (so the tag keeps the widest word's size) and flip in steps.
+   Each word stays up a little past its turn, so the next one flips in while it flips out and the tag is never blank. */
 .flap { display: grid; perspective: 240px; }
 .flap > span {
   grid-area: 1 / 1;
@@ -167,62 +150,13 @@ body {
 @keyframes flap {
   0%            { transform: rotateX(-90deg); opacity: 1; animation-timing-function: steps(3, end); }
   4%            { transform: rotateX(0deg); }
-  30%           { transform: rotateX(0deg); animation-timing-function: steps(3, end); }
-  33.3%         { transform: rotateX(90deg); opacity: 1; }
-  33.4%, 100%   { transform: rotateX(90deg); opacity: 0; }
+  33.3%         { transform: rotateX(0deg); animation-timing-function: steps(3, end); }
+  37%           { transform: rotateX(90deg); opacity: 1; }
+  37.1%, 100%   { transform: rotateX(90deg); opacity: 0; }
 }
 .board-grid {
   background-image: radial-gradient(color-mix(in srgb, var(--on-accent) 22%, transparent) 1.5px, transparent 1.5px);
   background-size: 20px 20px;
-}
-
-/* the car follows the border clockwise; edge times are weighted by the 4:5 aspect */
-.car {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 46px;
-  height: 30px;
-  translate: -50% -50%;
-  scale: 1.45;
-  animation: drive 14s linear infinite;
-}
-@keyframes drive {
-  0%    { left: 0%;   top: 0%;   rotate: 0deg; }
-  19.6% { left: 100%; top: 0%;   rotate: 0deg; }
-  22.6% { left: 100%; top: 0%;   rotate: 90deg; }
-  47%   { left: 100%; top: 100%; rotate: 90deg; }
-  50%   { left: 100%; top: 100%; rotate: 180deg; }
-  69.6% { left: 0%;   top: 100%; rotate: 180deg; }
-  72.6% { left: 0%;   top: 100%; rotate: 270deg; }
-  97%   { left: 0%;   top: 0%;   rotate: 270deg; }
-  100%  { left: 0%;   top: 0%;   rotate: 360deg; }
-}
-.car-beam {
-  position: absolute;
-  left: 40px;
-  top: 50%;
-  width: 54px;
-  height: 34px;
-  translate: 0 -50%;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--yellow) 75%, transparent), transparent);
-  clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 65%);
-}
-.car-puff {
-  position: absolute;
-  left: -6px;
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  margin-top: -4.5px;
-  border-radius: 999px;
-  border: var(--border-thin) solid var(--ink);
-  background: var(--surface);
-  animation: puff 0.9s linear infinite;
-}
-@keyframes puff {
-  from { translate: 0 0; scale: 0.6; opacity: 1; }
-  to   { translate: -26px 0; scale: 1.3; opacity: 0; }
 }
 
 /* tags float gently */
@@ -232,33 +166,155 @@ body {
   50%      { translate: 0 -8px; rotate: 1.5deg; }
 }
 
-/* ---------- skill bricks ---------- */
-/* A bright "island" that stays light in both themes: dark ink, white bricks. */
+/* A bright "island" that stays light in both themes: dark ink on white. */
 .light-island {
   --ink: var(--on-accent);
   --surface: white;
   color: var(--on-accent);
 }
-/* baseplates are a pale tint of their category color, with studs in a deeper shade */
-.baseplate {
-  --plate: var(--yellow);
-  background-color: color-mix(in srgb, var(--plate) 38%, white);
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--plate) 70%, var(--on-accent) 12%) 4px,
-    transparent 4.5px
-  );
-  background-size: 24px 24px;
-  background-position: 6px 6px;
+/* ---------- skills: stamp sheets on krama ---------- */
+/* Each group is a sheet of aged paper printed in one vintage ink (--sheet, set inline): the header, the kbach
+   band (it reads --yellow) and the stamps' picture tint all use it. The paper stays the same in both themes;
+   only the sheet's own outline and shadow follow the page ink, like the postcard. */
+.skill-sheet {
+  --yellow: var(--sheet);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .06 0 0 0 0 .05 0 0 0 -1.4 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+    #EEDFC0;
+  color: #1F2A44;
 }
-.plate-yellow { --plate: var(--yellow); }
-.plate-pink   { --plate: var(--pink); }
-.plate-blue   { --plate: var(--blue); }
-.plate-mint   { --plate: var(--mint); }
+.skill-sheet > * { --ink: #1F2A44; --surface: #FBF4EA; }
+.skill-sheet-head {
+  background: radial-gradient(rgb(10 20 60 / 0.16) 1px, transparent 1.4px) 0 0 / 5px 5px, var(--sheet);
+  color: #FBF4EA;
+}
+/* the sheet's paper is a faint woven krama */
+.skill-krama {
+  --band: rgb(158 27 50 / 0.09);
+  background:
+    repeating-linear-gradient(90deg, var(--band) 0 14px, transparent 14px 20px, var(--band) 20px 23px, transparent 23px 34px),
+    repeating-linear-gradient(0deg, var(--band) 0 14px, transparent 14px 20px, var(--band) 20px 23px, transparent 23px 34px),
+    #FBF4EA;
+}
+.airmail-strip {
+  background: repeating-linear-gradient(-45deg, #C8313A 0 12px, #F6EBD2 12px 20px, #2B4C8C 20px 32px, #F6EBD2 32px 40px);
+}
+
+/* a skill as a small perforated postage stamp, each a little crooked; it straightens and lifts on hover.
+   The paper is a pseudo-element so the perforation mask doesn't clip the drop shadow on the stamp itself. */
+.skill-stamp {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 86px;
+  padding: 11px 9px 10px;
+  color: #1F2A44;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  filter: drop-shadow(2px 3px 0 rgb(0 0 0 / 0.28));
+  rotate: -2deg;
+  transition: rotate 160ms, translate 160ms;
+}
+.skill-stamp:nth-child(3n + 2) { rotate: 1.6deg; }
+.skill-stamp:nth-child(3n) { rotate: -0.6deg; }
+.skill-stamp:hover { rotate: 0deg; translate: 0 -4px; }
+.skill-stamp::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #FFFDF8;
+  mask:
+    linear-gradient(#000 0 0) 6px 6px / calc(100% - 12px) calc(100% - 12px) no-repeat,
+    radial-gradient(circle 3.5px at 0 0, #0000 98%, #000) 0 0 / 12px 12px round,
+    radial-gradient(circle 3.5px at 100% 0, #0000 98%, #000) 0 0 / 12px 12px round,
+    radial-gradient(circle 3.5px at 0 100%, #0000 98%, #000) 0 0 / 12px 12px round,
+    radial-gradient(circle 3.5px at 100% 100%, #0000 98%, #000) 0 0 / 12px 12px round;
+  mask-composite: add, intersect, intersect, intersect;
+}
+.skill-stamp-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border: 2px solid #1F2A44;
+  background:
+    radial-gradient(rgb(10 20 60 / 0.14) 1px, transparent 1.4px) 0 0 / 4px 4px,
+    color-mix(in srgb, var(--sheet) 26%, #FBF4EA);
+}
+.skill-stamp-pic svg { width: 28px; height: 28px; }
+/* the stamp's number, in Khmer numerals */
+.skill-stamp-no {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font-family: var(--font-khmer);
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: #1F2A44;
+}
+@media (min-width: 640px) {
+  .skill-stamp { width: 104px; padding: 12px 10px 10px; font-size: 11px; }
+  .skill-stamp-pic { height: 60px; }
+  .skill-stamp-pic svg { width: 32px; height: 32px; }
+}
+/* still learning: faded paper, a dashed picture frame and a red "soon" (ឆាប់ៗ) overprint on its corner */
+.skill-stamp-wip::before { background: #F3E8D0; }
+.skill-stamp-wip .skill-stamp-pic { border-style: dashed; }
+.skill-stamp-wip .skill-stamp-pic::after {
+  content: "ឆាប់ៗ";
+  position: absolute;
+  right: -8px;
+  bottom: -7px;
+  padding: 0 5px;
+  border: 2px solid #9E1B32;
+  border-radius: 3px;
+  background: rgb(251 244 234 / 0.85);
+  color: #9E1B32;
+  font-family: var(--font-khmer);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  rotate: -12deg;
+}
+
+/* ---------- flip card (soft skills) ---------- */
+/* Hover, or press and hold / tap on touch screens (focus), anywhere on the card flips every line over from
+   English to Khmer, one after another; tags turn pink while they show Khmer. */
+.flip-card { cursor: default; outline-offset: 4px; }
+.flip-line {
+  display: grid;
+  justify-items: start;
+  perspective: 300px;
+}
+.flip-tag .flip-line { justify-items: center; }
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition-delay: calc(var(--i, 0) * 35ms);
+}
+.flip-back { transform: rotateX(-180deg); }
+.flip-card:is(:hover, :focus-within, :active) .flip-face { transform: rotateX(180deg); }
+.flip-card:is(:hover, :focus-within, :active) .flip-back { transform: rotateX(0deg); }
+.flip-card:is(:hover, :focus-within, :active) .flip-tag { background: var(--pink); color: var(--on-accent); }
+.flip-tag { transition: background-color 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .flip-face { transition: none; }
+}
 
 /* ---------- project viewer ---------- */
 .text-pink-deep { color: color-mix(in srgb, var(--pink) 72%, var(--ink)); }
-.text-blue-deep { color: color-mix(in srgb, var(--blue) 75%, var(--ink)); }
 .viewer::backdrop {
   background: color-mix(in srgb, #111 55%, transparent);
   backdrop-filter: blur(4px) grayscale(1);
@@ -268,6 +324,372 @@ body {
   from { opacity: 0; translate: 0 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .viewer[open] { animation: none; } }
+
+/* The case study is an open school exercise book: a blue cover around a grid page (screenshots) and a lined
+   page (the notes). It is a printed object, so its colours stay the same in both themes. */
+.nb {
+  --nb-cover: #1E4C9A;
+  --nb-page: #FBF7EC;
+  --nb-ink: #23315E;
+  --nb-pen: #1F3FA8;
+  --nb-red: #C8312F;
+  --nb-pencil: #6E6A62;
+  --nb-note: #FFE36E;
+  flex-direction: column;
+  height: min(860px, 92dvh);
+  padding: 0 10px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--nb-cover);
+  color: var(--nb-ink);
+  box-shadow: 0 30px 60px -22px #000c;
+}
+.nb[open] { display: flex; }
+.nb p, .nb h3, .nb h4, .nb ul { margin: 0; }
+.nb ul { list-style: none; padding: 0; }
+.nb [lang="km"] { font-family: var(--font-khmer); }
+
+.nb-topbar { display: flex; align-items: center; gap: 12px; padding: 10px 4px; }
+.nb-lesson { min-width: 0; font: 700 12px/1.3 var(--font-typewriter); letter-spacing: 0.14em; text-transform: uppercase; color: #F2EEDFcc; }
+.nb-lesson [lang="km"] { font-size: 13px; letter-spacing: 0; color: #F2EEDF; margin-right: 6px; }
+.nb-close {
+  margin-left: auto; flex: none; padding: 7px 12px 9px; border: 0; cursor: pointer;
+  background: var(--nb-note); color: #3A2D00; font: 700 20px/1 var(--font-hand);
+  rotate: 2.5deg; box-shadow: 2px 3px 0 #0003; transition: rotate 0.15s;
+}
+.nb-close:hover { rotate: 0deg; }
+
+.nb-spread {
+  position: relative; flex: 1; min-height: 0; display: grid; overflow-y: auto;
+  background: var(--nb-page); border-radius: 3px;
+  box-shadow: 2px 2px 0 #E9E2CF, 4px 4px 0 #DCD3BC, 6px 6px 0 #CFC5AA; /* the page block's edges */
+}
+@media (min-width: 840px) {
+  .nb-spread { grid-template-columns: 1fr 1fr; overflow: hidden; }
+  .nb-spread::before { /* shadow in the fold */
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 46px; translate: -50% 0; pointer-events: none; z-index: 2;
+    background: linear-gradient(90deg, #0000, #00000014 40%, #0000002e 50%, #00000014 60%, #0000);
+  }
+  .nb-spread::after { /* two staples */
+    content: ""; position: absolute; left: 50%; translate: -50% 0; width: 4px; top: 22%; height: 56%; pointer-events: none; z-index: 3;
+    background: linear-gradient(#9CA3AD, #D9DEE4 40%, #8A9099) top / 4px 46px no-repeat, linear-gradient(#9CA3AD, #D9DEE4 40%, #8A9099) bottom / 4px 46px no-repeat;
+  }
+  .nb-sheet { overflow-y: auto; }
+}
+.nb-sheet { position: relative; min-width: 0; }
+.nb-pageno { display: block; text-align: center; font: 700 18px/1 var(--font-hand); color: var(--nb-pencil); padding: 18px 0 14px; }
+
+/* left page */
+.nb-left {
+  display: flex; flex-direction: column; gap: 14px; padding: 22px 34px 0 30px;
+  background:
+    radial-gradient(circle at 86% 88%, transparent 46px, #A0763A1c 47px 51px, transparent 53px), /* tea ring */
+    linear-gradient(#5AA3A033 1px, transparent 1px) 0 0 / 18px 18px,
+    linear-gradient(90deg, #5AA3A033 1px, transparent 1px) 0 0 / 18px 18px;
+}
+.nb-pencil { font: 700 21px/1.1 var(--font-hand); color: var(--nb-pencil); }
+.nb-pencil [lang="km"] { font-size: 13px; font-weight: 600; }
+.nb-photo { position: relative; margin-top: 8px; padding: 9px; background: #fff; box-shadow: 0 8px 16px -8px #0007; rotate: -1.4deg; transition: rotate 0.3s; }
+.nb-photo-tilt { rotate: 1deg; }
+.nb-tape {
+  position: absolute; z-index: 1; top: -11px; width: 86px; height: 24px; background: #F3E3A6c4; box-shadow: 0 1px 2px #0002;
+  mask: linear-gradient(90deg, transparent, #000 4px calc(100% - 4px), transparent);
+}
+.nb-tape-a { left: -20px; rotate: -33deg; }
+.nb-tape-b { right: -20px; rotate: 31deg; }
+.nb-frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #1a2238; }
+.nb-caption { display: grid; grid-template-columns: 46px 1fr; align-items: start; gap: 4px; }
+.nb-caption svg { width: 46px; height: 40px; fill: none; stroke: var(--nb-pen); stroke-width: 2.2; stroke-linecap: round; }
+.nb-caption p { margin-top: 6px; font: 700 24px/1.1 var(--font-hand); color: var(--nb-pen); }
+.nb-caption small { display: block; font: 700 17px/1.2 var(--font-hand); color: var(--nb-red); }
+.nb-ctrl { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.nb-turn {
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0; cursor: pointer;
+  background: var(--nb-page); color: var(--nb-pen);
+  border: 2.5px solid currentColor; border-radius: 52% 47% 55% 45% / 47% 54% 46% 53%;
+  box-shadow: 2px 3px 0 #23315E33; rotate: -4deg; transition: color 0.15s, background-color 0.15s, translate 0.15s;
+}
+.nb-turn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.nb-turn:hover { color: var(--nb-red); translate: 0 -1px; }
+.nb-turn:active { translate: 0 1px; box-shadow: 1px 1px 0 #23315E33; }
+.nb-turn-next { rotate: 3deg; color: var(--nb-page); background: var(--nb-pen); border-color: var(--nb-pen); }
+.nb-turn-next:hover { color: var(--nb-page); background: var(--nb-red); border-color: var(--nb-red); }
+.nb-nums { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.nb-nums button { position: relative; width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; font: 700 19px/28px var(--font-hand); color: var(--nb-pencil); }
+.nb-nums button[aria-current="true"] { color: var(--nb-red); }
+.nb-nums button[aria-current="true"]::after { /* hand-drawn circle */
+  content: ""; position: absolute; inset: 1px; border: 2px solid var(--nb-red); border-radius: 52% 46% 55% 44% / 48% 55% 45% 52%; rotate: -12deg;
+}
+.nb-soon {
+  align-self: center; margin-top: 40px !important; padding: 18px 22px; rotate: -2deg;
+  background: var(--nb-note); color: #3A2D00; font: 700 26px/1.1 var(--font-hand); box-shadow: 2px 5px 10px -4px #0005;
+}
+.nb-doodles { margin-top: auto; display: flex; justify-content: space-between; align-items: end; padding-top: 10px; }
+.nb-doodles svg { fill: none; stroke: var(--nb-pencil); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+
+/* right page */
+.nb-right {
+  padding: 24px 28px 0 64px; font-size: 16px; line-height: 30px;
+  background:
+    linear-gradient(90deg, transparent 48px, #C8312F99 48px 50px, transparent 50px),
+    repeating-linear-gradient(#0000 0 29px, #7FA7D555 29px 30px);
+  background-attachment: local;
+}
+.nb-date { display: flex; justify-content: space-between; gap: 10px; font: 700 20px/30px var(--font-hand); color: var(--nb-pencil); }
+.nb-date [lang="km"] { font-size: 13px; font-weight: 600; }
+.nb-score {
+  position: absolute; top: 46px; right: 16px; width: 84px; height: 84px; border-radius: 50%;
+  display: grid; place-content: center; text-align: center; rotate: -11deg;
+  border: 3px solid var(--nb-red); color: var(--nb-red); font: 700 30px/0.9 var(--font-hand);
+}
+.nb-score small { font: 700 12px/1.3 var(--font-khmer); }
+.nb-title { margin-top: 30px !important; padding-right: 92px; font: 700 46px/60px var(--font-hand); color: var(--nb-pen); text-wrap: balance; }
+.nb-title span { background: linear-gradient(transparent 52%, #FFE36Ecc 52% 88%, transparent 88%); padding: 0 4px; box-decoration-break: clone; }
+.nb-title-km { font: 600 15px/30px var(--font-khmer); }
+.nb-award { font: 700 24px/30px var(--font-hand); color: var(--nb-red); }
+.nb mark { background: linear-gradient(transparent 50%, #FFE36Ebb 50% 92%, transparent 92%); color: inherit; padding: 0 2px; }
+.nb-right > h4 { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font: 700 27px/30px var(--font-hand); color: var(--nb-red); }
+.nb-right > h4 span:first-child { text-decoration: underline wavy #C8312F88; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.nb-right > h4 [lang="km"] { font-size: 13px; font-weight: 600; color: var(--nb-pencil); }
+.nb-feats li { position: relative; }
+.nb-feats li::before { content: "✓"; position: absolute; left: -38px; font: 700 27px/30px var(--font-hand); color: var(--nb-red); rotate: -8deg; }
+
+.nb-sticky {
+  position: relative; width: fit-content; max-width: 100%; margin: 34px 0 0 -6px; padding: 20px 20px 14px;
+  background: linear-gradient(#FFEB8A, var(--nb-note)); color: #3A2D00; rotate: 1.6deg; box-shadow: 2px 5px 10px -4px #0005;
+}
+.nb-clip { position: absolute; top: -18px; left: 22px; width: 22px; height: 52px; fill: none; stroke: #8C949E; stroke-width: 2.4; stroke-linecap: round; }
+.nb-sticky h4 { font: 700 24px/28px var(--font-hand); }
+.nb-sticky h4 [lang="km"] { font-size: 13px; font-weight: 600; margin-left: 6px; }
+.nb-sticky ul { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.nb-sticky li {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px;
+  background: #FFFDF4; color: #2A2200; font: 700 20px/1 var(--font-hand); box-shadow: 0 1px 0 #0000001f, 0 2px 4px -2px #0004;
+}
+.nb-sticky li:nth-child(odd) { rotate: -1.5deg; }
+.nb-sticky li:nth-child(even) { rotate: 1.2deg; }
+.nb-logo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #0000001a; }
+.nb-logo svg { width: 18px; height: 18px; }
+
+.nb-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.nb-links a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; text-decoration: none;
+  border: 2.5px solid var(--nb-pen); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  font: 700 22px/1 var(--font-hand); color: var(--nb-pen); background: var(--nb-page); transition: color 0.15s, background-color 0.15s;
+}
+.nb-links a svg { width: 18px; height: 18px; fill: currentColor; }
+.nb-links a.nb-link-live svg { fill: none; }
+.nb-links a:first-child { background: var(--nb-pen); color: var(--nb-page); }
+.nb-links a:hover { background: var(--nb-red); border-color: var(--nb-red); color: var(--nb-page); }
+
+.nb-comment { margin-top: 30px !important; display: flex; justify-content: flex-end; align-items: center; gap: 10px; font: 700 25px/30px var(--font-hand); color: var(--nb-red); rotate: -2.5deg; }
+.nb-comment [lang="km"] { font-size: 14px; font-weight: 700; }
+.nb-comment svg { width: 74px; height: 30px; fill: none; stroke: var(--nb-red); stroke-width: 2; stroke-linecap: round; }
+
+/* click the taped photo to see it big */
+.nb-zoomable { display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; }
+.nb-zoom-badge {
+  position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--nb-page); color: var(--nb-pen); box-shadow: 0 2px 6px #0006; transition: scale 0.15s, background-color 0.15s, color 0.15s;
+}
+.nb-zoom-badge svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.nb-zoomable:hover .nb-zoom-badge { scale: 1.12; background: var(--nb-pen); color: var(--nb-page); }
+
+.nb-zoom {
+  --nb-page: #FBF7EC; --nb-pen: #1F3FA8; --nb-red: #C8312F; --nb-note: #FFE36E;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: transparent; overflow: hidden;
+}
+.nb-zoom[open] { display: grid; place-items: center; animation: viewer-in 180ms ease-out; }
+.nb-zoom::backdrop { background: color-mix(in srgb, #0B1430 82%, transparent); backdrop-filter: blur(3px); }
+.nb-zoom-photo {
+  position: relative; margin: 0; padding: 12px 12px 10px; background: #fff; rotate: -0.6deg; box-shadow: 0 24px 50px -16px #000;
+  width: min(1200px, calc(100vw - 150px), calc((100dvh - 150px) * var(--ratio, 1.6)));
+}
+/* --ratio is the photo's own width / height (the award viewer sets it; screenshots are 16:10) */
+.nb-zoom-frame { position: relative; aspect-ratio: var(--ratio, 1.6); background: #1a2238; }
+.nb-zoom-photo .nb-tape { top: -12px; width: 110px; height: 28px; }
+.nb-zoom-photo figcaption { padding-top: 8px; font: 700 26px/1.1 var(--font-hand); color: var(--nb-pen); }
+.nb-zoom-photo figcaption small { margin-right: 10px; font-size: 20px; color: var(--nb-red); }
+.nb-zoom .nb-turn { position: fixed; top: 50%; translate: 0 -50%; width: 54px; height: 54px; }
+.nb-zoom .nb-turn:hover { translate: 0 calc(-50% - 1px); }
+.nb-zoom-prev { left: max(16px, env(safe-area-inset-left, 0px)); }
+.nb-zoom-next { right: max(16px, env(safe-area-inset-right, 0px)); }
+.nb-zoom-close { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); }
+
+@media (max-width: 839px) {
+  .nb-left { padding: 20px 20px 0; }
+  .nb-right {
+    padding: 20px 18px 0 58px; background-attachment: scroll;
+    background: linear-gradient(90deg, transparent 42px, #C8312F99 42px 44px, transparent 44px), repeating-linear-gradient(#0000 0 29px, #7FA7D555 29px 30px);
+  }
+  .nb-feats li::before { left: -34px; }
+}
+@media (max-width: 560px) {
+  .nb-score { top: 52px; width: 70px; height: 70px; font-size: 22px; }
+  .nb-score small { font-size: 9.5px; white-space: nowrap; }
+  .nb-title { padding-right: 70px; font-size: 38px; line-height: 48px; }
+  .nb-ctrl { flex-wrap: nowrap; gap: 6px; }
+  .nb-nums { flex-wrap: nowrap; gap: 0; }
+  .nb-nums button { width: 24px; }
+  .nb-turn { width: 40px; height: 40px; }
+  .nb-doodles { display: none; }
+  .nb-zoom-photo { width: min(calc(100vw - 24px), calc((100dvh - 220px) * var(--ratio, 1.6))); padding: 8px 8px 6px; }
+  .nb-zoom-photo figcaption { font-size: 22px; }
+  .nb-zoom .nb-turn { top: auto; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); translate: none; width: 48px; height: 48px; }
+  .nb-zoom .nb-turn:hover { translate: 0 -1px; }
+  .nb-zoom-prev { left: calc(50% - 64px); }
+  .nb-zoom-next { right: calc(50% - 64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-photo, .nb-turn, .nb-close, .nb-zoom-badge { transition: none; }
+  .nb-zoom[open] { animation: none; }
+}
+
+/* ---------- award viewer: a school cork notice board ---------- */
+/* Built from photographs in /public/board (cork, wood, pins, tape, paper, cards, sticky notes, a clipping);
+   only the words are code. It is a physical object, so its colours stay the same in both themes.
+   Sizes follow the screen height so the whole board fits without scrolling on a laptop. */
+.nbd {
+  --nbd-ink: #23242A; --nbd-pen: #1F3FA8; --nbd-red: #B42B2B; --nbd-pencil: #5F5A50;
+  width: min(1180px, calc(100vw - 20px)); max-width: none; height: min(928px, 98dvh); max-height: none;
+  padding: 24px; border: 0; background: transparent; overflow: visible; color: var(--nbd-ink);
+  filter: drop-shadow(0 26px 30px #0009);
+}
+.nbd[open] { display: flex; flex-direction: column; }
+.nbd p, .nbd h3, .nbd ul { margin: 0; }
+.nbd ul { list-style: none; padding: 0; }
+.nbd-wood { position: absolute; z-index: 4; pointer-events: none; }
+.nbd-wood-t, .nbd-wood-b { left: 0; right: 0; height: 26px; background: url("/board/wood-1.webp") center / 100% 100%; }
+.nbd-wood-t { top: 0; }
+.nbd-wood-b { bottom: 0; scale: -1 1; }
+.nbd-wood-l, .nbd-wood-r { top: 14px; bottom: 14px; width: 26px; background: url("/board/wood-v.webp") center / 100% 100%; }
+.nbd-wood-l { left: 0; }
+.nbd-wood-r { right: 0; scale: -1 1; }
+.nbd-light { /* one light from the top left falls over everything on the board */
+  position: absolute; inset: 24px; z-index: 3; pointer-events: none;
+  background: radial-gradient(130% 110% at 12% 0%, #fff4dc22, transparent 45%, #1a0e0533 100%);
+}
+.nbd-cork {
+  position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: url("/board/cork.webp") center / cover, #B98A57;
+  box-shadow: inset 0 8px 14px -6px #000a, inset 0 -4px 10px -6px #0008, inset 6px 0 10px -6px #0008, inset -6px 0 10px -6px #0008;
+}
+.nbd-split { display: grid; gap: 18px; min-height: 100%; box-sizing: border-box; padding: clamp(18px, 3dvh, 32px) clamp(20px, 2.4vw, 34px); }
+@media (min-width: 860px) { .nbd-split { grid-template-columns: 1fr 1fr; gap: clamp(22px, 2.6vw, 38px); align-items: center; } }
+.nbd-paper { position: relative; filter: drop-shadow(2px 6px 5px #0007); }
+.nbd-pin { position: absolute; z-index: 2; width: 24px; aspect-ratio: 1; background: center / contain no-repeat; filter: drop-shadow(3px 6px 3px #0007); pointer-events: none; }
+.nbd-pin-red { background-image: url("/board/pins-1.webp"); }
+.nbd-pin-blue { background-image: url("/board/pins-2.webp"); }
+.nbd-pin-red-2 { background-image: url("/board/pins-3.webp"); }
+.nbd-pin-yellow { background-image: url("/board/pins-4.webp"); }
+.nbd-pin-green { background-image: url("/board/pins-5.webp"); }
+.nbd-pin-white { background-image: url("/board/pins-6.webp"); }
+.nbd-pin-top { top: -6px; left: calc(50% - 12px); }
+
+.nbd-media { display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.2dvh, 24px); min-width: 0; padding-top: 6px; }
+/* a photo print: the picture sits in the hole of the photographed white border */
+.nbd-print { width: 100%; aspect-ratio: 1004 / 645; rotate: -1.6deg; transition: rotate 0.3s; }
+.nbd-print::after { content: ""; position: absolute; inset: 0; z-index: 1; background: url("/board/print-1.webp") center / 100% 100%; pointer-events: none; }
+.nbd-tilt { rotate: 1.2deg; }
+.nbd-hole { position: absolute; left: 6.27%; right: 6.57%; top: 10.08%; bottom: 13.64%; overflow: hidden; background: #1d1c1b; }
+.nbd-zoomable { padding: 0; border: 0; cursor: zoom-in; }
+.nbd-print > .nbd-pin-top { top: -4px; }
+.nbd-badge {
+  position: absolute; z-index: 2; right: 9%; bottom: 17%; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: #FBF7EC; color: var(--nbd-pen); box-shadow: 0 2px 6px #0006; pointer-events: none; transition: scale 0.15s;
+}
+.nbd-badge svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.nbd-print:hover .nbd-badge { scale: 1.12; }
+.nbd-tape-cap {
+  margin-top: -6px !important; padding: 12px 38px 14px; text-align: center; rotate: 1.4deg;
+  background: url("/board/tape-3.webp") center / 100% 100%; filter: drop-shadow(1px 2px 2px #0004);
+  font: 700 clamp(23px, 3dvh, 28px)/1 var(--font-hand);
+}
+.nbd-tape-cap small { margin-right: 8px; font-size: 0.78em; color: var(--nbd-red); }
+.nbd-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.nbd-thumbs button { position: relative; width: clamp(84px, 12dvh, 124px); aspect-ratio: 1004 / 645; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.78; transition: translate 0.2s, opacity 0.2s; }
+.nbd-thumbs button::after { content: ""; position: absolute; inset: 0; background: url("/board/print-1.webp") center / 100% 100%; }
+.nbd-thumbs button:nth-child(odd) { rotate: 2.5deg; }
+.nbd-thumbs button:nth-child(even) { rotate: -3deg; }
+.nbd-thumbs button[aria-current="true"] { opacity: 1; translate: 0 -4px; }
+.nbd-thumbs .nbd-pin { width: 17px; top: -5px; left: calc(50% - 8px); }
+.nbd-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(14px, 1.8vw, 24px); width: 100%; }
+@media (min-width: 860px) { .nbd-actions { flex-wrap: nowrap; } }
+/* the press story: the clipping a visitor should not miss; a red marker circle is drawn round the link as the board opens */
+.nbd-clip {
+  flex: none; display: block; width: clamp(258px, 34dvh, 310px); aspect-ratio: 1016 / 454; padding: 7% 9% 0; text-decoration: none; color: var(--nbd-ink);
+  background: url("/board/clipping-1.webp") center / 100% 100%; rotate: -2.2deg; font-family: var(--font-news); transition: rotate 0.2s, scale 0.2s;
+}
+.nbd-clip small { display: flex; align-items: center; gap: 6px; padding-bottom: 4px; border-bottom: 1px solid #23242A99; font-size: 10.5px; font-weight: 700; line-height: 1.3; letter-spacing: 0.2em; text-transform: uppercase; color: var(--nbd-red); }
+.nbd-clip small svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.nbd-clip b { display: block; margin-top: 5px; font-size: clamp(14px, 2dvh, 17px); font-weight: 800; line-height: 1.12; text-wrap: balance; }
+.nbd-clip-pin { top: -6px; right: 16%; }
+.nbd-marker { position: relative; display: inline-block; margin-top: 6px; padding: 2px 6px; font: 700 clamp(19px, 2.6dvh, 23px)/1 var(--font-hand); color: var(--nbd-red); }
+.nbd-marker svg {
+  position: absolute; left: -12px; top: -9px; width: calc(100% + 34px); height: calc(100% + 17px); overflow: visible;
+  fill: none; stroke: #C42A2A; stroke-width: 2.6; stroke-linecap: round; opacity: 0.85;
+  stroke-dasharray: 560; stroke-dashoffset: 560; animation: nbd-marker 0.9s 0.5s ease-out forwards;
+}
+@keyframes nbd-marker { to { stroke-dashoffset: 0; } }
+.nbd-clip:hover { rotate: 0deg; scale: 1.04; }
+.nbd-clip:hover .nbd-marker { text-decoration: underline wavy; text-underline-offset: 3px; }
+.nbd-sticky {
+  flex: none; display: grid; place-content: center; width: clamp(104px, 15dvh, 140px); aspect-ratio: 1; padding: 10px; text-align: center; text-decoration: none;
+  background: url("/board/sticky-1.webp") center / 100% 100%; color: #3A2D00; rotate: 3deg; font: 700 clamp(21px, 3dvh, 27px)/1.05 var(--font-hand); transition: rotate 0.2s;
+}
+.nbd-sticky:hover { rotate: 0deg; }
+
+.nbd-notes { display: grid; gap: clamp(16px, 2.6dvh, 28px); align-content: start; min-width: 0; }
+.nbd-notice { padding: 7% 7% 6%; background: url("/board/paper-1.webp") center / 100% 100%; rotate: 0.7deg; font-family: var(--font-typewriter); }
+.nbd-notice-pin { top: 1.2%; left: calc(47.5% - 12px); }
+.nbd-notice h3 { padding-right: 140px; font: 400 clamp(19px, 2.6dvh, 23px)/1.7 var(--font-moul); }
+.nbd-en { font: 700 12px/1 var(--font-typewriter); letter-spacing: 0.32em; text-transform: uppercase; color: var(--nbd-pencil); }
+.nbd-stamp {
+  position: absolute; right: 7%; top: 9%; padding: 7px 12px 5px; border: 3.5px solid var(--nbd-red); border-radius: 4px; color: var(--nbd-red);
+  font: 700 22px/1 var(--font-typewriter); letter-spacing: 0.1em; text-transform: uppercase; rotate: -9deg; opacity: 0.82; mix-blend-mode: multiply;
+  /* patchy ink, like a real rubber stamp */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px 80px;
+}
+.nbd-event { margin-top: 12px !important; font: 700 clamp(17px, 2.3dvh, 20px)/1.3 var(--font-typewriter); text-transform: uppercase; }
+.nbd-org { margin-top: 4px !important; font-size: clamp(13.5px, 1.8dvh, 15px); line-height: 1.45; color: var(--nbd-pencil); }
+.nbd-detail { margin-top: 10px !important; font-size: clamp(14.5px, 1.95dvh, 16.5px); line-height: 1.55; }
+.nbd-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.nbd-card { isolation: isolate; aspect-ratio: 418 / 251; padding: 17% 9% 0; color: var(--nbd-pen); rotate: var(--r, -1.2deg); }
+.nbd-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--img, url("/board/cards-1.webp")) center / 100% 100%; transform: var(--flip, none); }
+.nbd-card:nth-child(2) { --img: url("/board/cards-3.webp"); --r: 1.4deg; }
+.nbd-card:nth-child(3) { --r: -0.5deg; --flip: scaleX(-1); }
+.nbd-card:nth-child(4) { --img: url("/board/cards-3.webp"); --r: 1.8deg; --flip: scaleY(-1); }
+.nbd-card small { display: block; font: 700 10px/1.3 var(--font-typewriter); letter-spacing: 0.14em; text-transform: uppercase; color: var(--nbd-pencil); }
+.nbd-card b { display: block; margin-top: 2px; font: 700 clamp(21px, 3dvh, 27px)/1.05 var(--font-hand); }
+.nbd-card .nbd-pin { width: 20px; top: -7px; left: calc(50% - 10px); }
+/* the advisor gets a square yellow sticky note that fits its own cell */
+.nbd-advisor { --img: url("/board/sticky-2.webp"); --r: -2.4deg; aspect-ratio: 1; width: 84%; justify-self: center; align-self: start; padding: 20% 11% 0; color: #2A2A6E; }
+.nbd-advisor small { color: #6B5A12; }
+
+.nbd-close {
+  position: absolute; z-index: 6; top: 4px; right: 18px; width: 92px; height: 74px; padding: 6px 0 0; border: 0; cursor: pointer;
+  background: url("/board/sticky-3.webp") center / 100% 100%; color: #3A2D00; font: 700 22px/1 var(--font-hand); rotate: 4deg;
+  filter: drop-shadow(2px 5px 4px #0007); transition: rotate 0.15s;
+}
+.nbd-close:hover { rotate: 0deg; }
+.nbd-close .nbd-pin { width: 20px; top: -4px; left: calc(50% - 10px); }
+
+@media (max-width: 600px) {
+  .nbd { padding: 16px; height: min(840px, 88dvh); }
+  .nbd-wood-t, .nbd-wood-b { height: 18px; }
+  .nbd-wood-l, .nbd-wood-r { width: 18px; }
+  .nbd-light { inset: 16px; }
+  .nbd-split { min-height: 0; padding: 22px 14px 28px; }
+  .nbd-notice h3 { padding-right: 0; font-size: 17px; }
+  .nbd-stamp { position: relative; right: auto; top: auto; display: inline-block; margin-top: 10px; font-size: 18px; }
+  .nbd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nbd-close { right: 10px; width: 78px; height: 62px; font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nbd-print, .nbd-thumbs button, .nbd-clip, .nbd-sticky, .nbd-close, .nbd-badge { transition: none; }
+  .nbd-marker svg { animation: none; stroke-dashoffset: 0; }
+}
 
 /* ---------- pixel wordmark ---------- */
 .logo-pixel {
@@ -304,27 +726,1137 @@ body {
 a:hover > .logo-pixel .logo-pixel-tag,
 .logo-pixel:hover .logo-pixel-tag { rotate: 4deg; translate: 0 -2px; }
 
-/* ---------- ID badge (contact) ---------- */
-.badge-strap {
-  background: repeating-linear-gradient(
-    -55deg,
-    var(--on-accent) 0 22px,
-    var(--pink) 22px 28px,
-    var(--yellow) 28px 34px,
-    var(--blue) 34px 40px
-  );
+/* ---------- menu: an old train ticket ---------- */
+/* Aged paper and navy print that stay the same in both themes (the ink and surface tokens are redefined
+   inside it, so buttons and the logo sticker print in navy too). The notches are cut out with a mask so the
+   page shows through, and the outline is a drop shadow on the header, so it follows the cuts.
+   Phones: logo and buttons on top, links below, one tear line across with a notch in each side.
+   From 768px: logo stub | links | button stub, with a tear line and a pair of notches at each join. */
+.ticket-wrap {
+  filter:
+    drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink))
+    drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink))
+    drop-shadow(4px 5px 0 rgb(0 0 0 / 0.25));
 }
-.badge-studs {
-  background-image: radial-gradient(circle, var(--yellow) 3px, var(--on-accent) 3.5px 5.5px, transparent 6px);
-  background-size: 22px 100%;
-  background-position: 6px center;
-}
-.badge-bottom {
+.ticket {
+  --ink: #1F2A44;
+  --surface: #FBF4EA;
+  --ticket-gold: #F4CF4A;
+  --ticket-pink: #FF6B9D;
+  --ticket-red: #B3262D;
+  --tear: rgb(31 42 68 / 0.55);
+  --notch: 9px;
+  --row: 40px;
+  --tear-y: calc(10px + var(--row) + 9px);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 8px;
+  padding: 10px 14px 6px;
+  color: var(--ink);
   background:
-    radial-gradient(circle, transparent 3px, var(--on-accent) 3.5px 5.5px, transparent 6px) 6px center / 22px 100%,
-    linear-gradient(90deg, var(--yellow) 0 72%, var(--pink) 72%);
+    radial-gradient(ellipse at 6% 20%, rgb(140 95 40 / 0.2), transparent 30%),
+    radial-gradient(ellipse at 96% 90%, rgb(140 95 40 / 0.22), transparent 34%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .06 0 0 0 0 .05 0 0 0 -1.4 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+    #EEDFC0;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear-y), #0000 98%, #000),
+    radial-gradient(circle var(--notch) at 100% var(--tear-y), #0000 98%, #000);
+  mask-composite: intersect;
 }
-.badge-name-accent { color: color-mix(in srgb, var(--pink) 72%, black); }
+/* a fine engraved rule just inside the edge */
+.ticket::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(31 42 68 / 0.35);
+  pointer-events: none;
+}
+.ticket-stub,
+.ticket-stub-end {
+  display: flex;
+  align-items: center;
+  height: var(--row);
+}
+.ticket-stub-end { gap: 8px; }
+.ticket-admit { display: none; }
+.ticket-links { justify-content: center; align-items: center; gap: 4px; }
+.ticket-links-mobile {
+  justify-content: space-between;
+  width: calc(100% + 28px);
+  margin: 8px -14px 0;
+  padding: 5px 8px 0;
+  border-top: 2px dashed var(--tear);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* links: a dashed underline and a wash of yellow on hover; the current page is printed in golden-yellow ink */
+.ticket-link {
+  white-space: nowrap;
+  border: 2px solid transparent;
+  color: var(--ink);
+  transition: border-color 150ms;
+}
+.ticket-link:hover { border-bottom: 2px dashed var(--ink); background: rgb(244 207 74 / 0.35); }
+.ticket-link[aria-current] {
+  border: 2px solid var(--ink);
+  background: radial-gradient(rgb(10 20 60 / 0.16) 1px, transparent 1.4px) 0 0 / 4px 4px, var(--ticket-gold);
+  color: var(--ink);
+  rotate: -1.5deg;
+}
+.ticket .btn {
+  border-width: 2px;
+  background: transparent;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.ticket-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: radial-gradient(rgb(10 20 60 / 0.16) 1px, transparent 1.4px) 0 0 / 4px 4px, var(--ticket-pink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 120ms, box-shadow 120ms;
+}
+.ticket-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.ticket-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+/* the logo keeps its light-theme pink on the cream paper */
+.ticket .logo-pixel-name { color: color-mix(in srgb, var(--pink) 72%, black); }
+/* the smallest phones: a tighter button so the logo, theme toggle and button stay on one row */
+@media (max-width: 359px) {
+  .ticket-btn { padding: 7px 9px; font-size: 13px; }
+}
+@media (min-width: 640px) {
+  .ticket-btn { padding: 10px 16px; font-size: 15px; }
+}
+@media (min-width: 768px) {
+  .ticket {
+    --stub-l: 190px;
+    --stub-r: 236px;
+    --row: 44px;
+    display: grid;
+    grid-template-columns: var(--stub-l) 1fr var(--stub-r);
+    padding: 0;
+    background:
+      repeating-linear-gradient(var(--tear) 0 5px, transparent 5px 10px) left calc(var(--stub-l) - 1px) top 0 / 2px 100% no-repeat,
+      repeating-linear-gradient(var(--tear) 0 5px, transparent 5px 10px) right calc(var(--stub-r) - 1px) top 0 / 2px 100% no-repeat,
+      radial-gradient(ellipse at 6% 20%, rgb(140 95 40 / 0.2), transparent 30%),
+      radial-gradient(ellipse at 96% 90%, rgb(140 95 40 / 0.22), transparent 34%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .06 0 0 0 0 .05 0 0 0 -1.4 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+      #EEDFC0;
+    mask:
+      radial-gradient(circle var(--notch) at var(--stub-l) 0, #0000 98%, #000),
+      radial-gradient(circle var(--notch) at var(--stub-l) 100%, #0000 98%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub-r)) 0, #0000 98%, #000),
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub-r)) 100%, #0000 98%, #000);
+    mask-composite: intersect;
+  }
+  .ticket-stub,
+  .ticket-stub-end { height: auto; padding: 12px 16px; }
+  .ticket-stub { justify-content: space-between; padding-left: 20px; }
+  .ticket-stub-end { justify-content: flex-end; padding-right: 20px; }
+  .ticket-admit {
+    display: block;
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ticket-red);
+  }
+}
+
+/* tablets: narrower stubs and links, and no "admit one" print, so the whole ticket fits on one row */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ticket { --stub-l: 150px; --stub-r: 222px; }
+  .ticket-btn { padding-inline: 12px; }
+  .ticket-links .ticket-link { padding-inline: 8px; }
+  .ticket-admit { display: none; }
+}
+
+/* ---------- award card ---------- */
+/* krama red with a faint halftone, cream print; the same in both themes */
+.award-krama {
+  background: radial-gradient(rgb(10 20 60 / 0.18) 1px, transparent 1.4px) 0 0 / 5px 5px, var(--krama-red);
+  color: var(--krama-paper);
+}
+
+/* a project card linked to from elsewhere (the award viewer) pulses once when it arrives */
+.flash { animation: flash 1.4s ease-out 0.4s; }
+@keyframes flash {
+  0%, 60% { outline: 4px solid var(--yellow); outline-offset: 6px; }
+  100%    { outline: 4px solid transparent; outline-offset: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+
+/* ---------- award snapshots ---------- */
+/* Two photos from the competition peeking out of the award card, printed with a white border like instant
+   photos and taped on. They hint at the photos inside the viewer; the card itself opens it. */
+.award-stack {
+  position: relative;
+  width: 190px;
+  height: 130px;
+}
+.award-snap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  padding: 5px 5px 16px;
+  background: #FFFDF8;
+  border: 2px solid var(--on-accent);
+  box-shadow: 3px 4px 0 rgb(0 0 0 / 0.25);
+  rotate: -7deg;
+  transition: rotate 160ms, translate 160ms;
+}
+.award-snap + .award-snap { top: 22px; left: 40px; rotate: 5deg; }
+.award-snap img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.award-snap + .award-snap::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: 50%;
+  width: 52px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 2px, transparent 2px 5px),
+    rgb(214 190 140 / 0.85);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  clip-path: polygon(0 0, 100% 0, 95% 25%, 100% 50%, 95% 75%, 100% 100%, 0 100%, 5% 75%, 0 50%, 5% 25%);
+}
+/* hovering the card fans the photos out a little */
+article:hover .award-snap { rotate: -10deg; translate: -6px -2px; }
+article:hover .award-snap + .award-snap { rotate: 8deg; translate: 6px 2px; }
+@media (prefers-reduced-motion: reduce) { .award-snap { transition: none; } }
+
+/* ---------- contact: an airmail postcard ---------- */
+/* Aged paper inside a red-and-blue airmail border, printed in navy stamp ink; the same in both themes except
+   the outline and shadow, which follow the page ink like the hero stamp's. From 1024px a dashed line splits
+   the message from the ID badge, like the two halves of a postcard. */
+.postcard {
+  --ink: #1F2A44;
+  --surface: #FBF4EA;
+  --paper: #FBF4EA;
+  color: var(--ink);
+  border: 12px solid transparent;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .06 0 0 0 0 .05 0 0 0 -1.4 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E") padding-box,
+    radial-gradient(ellipse at 8% 12%, rgb(140 95 40 / 0.16), transparent 40%) padding-box,
+    radial-gradient(ellipse at 92% 94%, rgb(140 95 40 / 0.18), transparent 45%) padding-box,
+    linear-gradient(#EEDFC0, #EEDFC0) padding-box,
+    repeating-linear-gradient(-45deg, #C8313A 0 12px, #F6EBD2 12px 20px, #2B4C8C 20px 32px, #F6EBD2 32px 40px) border-box;
+}
+/* outline and hard shadow in the page's ink (navy is redefined inside, so read it from the section) */
+#contact { --page-ink: var(--ink); }
+.postcard { box-shadow: 0 0 0 3px var(--page-ink), 10px 10px 0 3px var(--page-ink); }
+@media (min-width: 1024px) {
+  .postcard-message { padding-right: 40px; border-right: 2px dashed rgb(31 42 68 / 0.4); }
+}
+.postcard .btn { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.postcard-email {
+  background: radial-gradient(rgb(10 20 60 / 0.2) 1px, transparent 1.4px) 0 0 / 4px 4px, #5FA8A0;
+  color: #FBF4EA;
+}
+
+/* 404 page: a red "return to sender" rubber stamp struck across the postcard's corner */
+.lost-stamp {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 132px;
+  rotate: 9deg;
+  color: color-mix(in srgb, var(--krama-red) 88%, transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+@media (max-width: 639px) { .lost-stamp { top: 14px; right: 12px; width: 96px; } }
+
+/* ---------- ID card (contact) ---------- */
+/* A laminated ID card in 3D on a woven red-check lanyard: the strap's end clamped in a steel crimp with a snap hook
+   (a photo), a split ring through the card's slot, and a 6px-thick card whose hologram and gloss follow the angle.
+   It drops in, sways and turns on its own, turns toward the pointer, swings and twists when dragged, and flips over
+   on a tap; see components/id-badge.tsx. Card and print keep their colours in both themes. */
+.idc {
+  --idc-blue: #1F4E9A;
+  --idc-cream: #FBF4EA;
+  --idc-ink: #111111;
+  --idc-label: #6B6458;
+  /* the card's outline with the lanyard slot cut out, for both faces and every slice of the edge */
+  --idc-slot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 476' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='300' height='476' fill='white'/%3E%3Crect x='122' y='12' width='56' height='11' rx='5.5' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='300' height='476' fill='white' mask='url(%23m)'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.idc-swing { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
+/* the strap: a photo of the real fabric, eight whole checks long so it repeats without a seam, shaded where it curves */
+.idc-strap {
+  width: 36px;
+  height: 150px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 20%, rgb(255 255 255 / 0.08) 45%, transparent 70%, rgb(0 0 0 / 0.22)),
+    url("/lanyard-krama.webp") center top / 100% auto repeat-y;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+}
+@media (min-width: 1024px) { .idc-strap { height: 190px; } }
+/* the crimp's open top sits over the strap's end */
+.idc-clip { display: block; width: 81px; height: auto; margin-top: -4px; position: relative; z-index: 2; filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.35)); pointer-events: none; }
+/* the split ring hooks into the snap hook and threads through the slot: its back shows only above the card and through
+   the slot (clipped to those, rather than layered behind the 3D card), the stretch down the face is drawn in front */
+.idc-ring { position: absolute; left: 50%; top: -14px; width: 24px; height: 36px; margin-left: -12px; overflow: visible; pointer-events: none; }
+.idc-ring-back { z-index: -1; }
+.idc-ring-front { z-index: 3; filter: drop-shadow(0.6px 1px 0.6px rgb(0 0 0 / 0.4)); }
+
+.idc-wrap { position: relative; isolation: isolate; perspective: 1100px; margin-top: -2px; }
+/* the card twists on its lanyard and tilts toward the pointer here; the flip happens inside, on .idc-card */
+.idc-tilt { position: relative; z-index: 1; transform-style: preserve-3d; transform-origin: 50% 0; }
+.idc-card {
+  --hx: 50%;
+  position: relative;
+  display: block;
+  width: 300px;
+  height: 476px;
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.idc-card:active { cursor: grabbing; }
+/* nothing inside may start the browser's own image drag or text selection while the card is held */
+.idc-card * { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.idc-card img { pointer-events: none; }
+.idc-card:focus-visible { outline: 3px solid var(--idc-blue); outline-offset: 6px; border-radius: 16px; }
+@media (max-width: 359px) { .idc-swing { scale: 0.9; } }
+
+.idc-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: linear-gradient(160deg, #FFFDF8, #F3ECDD);
+  /* thin PVC: a hairline edge, a contact shadow and a soft one */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.25), 0 14px 28px rgb(40 25 5 / 0.22);
+  mask: var(--idc-slot);
+  color: var(--idc-ink);
+}
+/* 6px thick: the faces on either side, slices of card stock between them for the edge */
+.idc-front { transform: translateZ(3px); }
+.idc-back { transform: rotateY(180deg) translateZ(3px); }
+.idc-slice {
+  position: absolute;
+  inset: 0;
+  mask: var(--idc-slot);
+  border-radius: 14px;
+  background: linear-gradient(90deg, #CFC5B0, #E9E1CF 50%, #CFC5B0);
+}
+/* a face darkens as it turns away from the light */
+.idc-shade { position: absolute; inset: 0; pointer-events: none; background: #0B1020; opacity: var(--shade, 0); }
+
+/* front: newsprint-blue header band */
+.idc-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 74px;
+  background: repeating-radial-gradient(circle at 110% -40%, rgb(255 255 255 / 0.08) 0 1px, transparent 1px 6px), var(--idc-blue);
+  color: var(--idc-cream);
+}
+.idc-band-row { position: absolute; left: 16px; right: 16px; top: 32px; display: flex; align-items: center; gap: 10px; }
+.idc-flag { width: 39px; height: 25px; flex: none; display: block; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7), 0 1px 2px rgb(0 0 0 / 0.25); }
+.idc-band-title { display: grid; line-height: 1.15; }
+.idc-band-title b { font: 700 11px/1.2 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.idc-band-title span { font: 700 12px/1.3 var(--font-khmer); }
+.idc-band-no { margin-left: auto; font: 700 10px/1 var(--font-mono); letter-spacing: 0.12em; opacity: 0.85; }
+
+/* an ID photo on a pale studio blue, and the small faint second copy real IDs carry */
+.idc-photo { position: absolute; left: 16px; top: 88px; width: 124px; height: 156px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #D6E3F2, #A9C1DF 75%); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+.idc-ghost { position: absolute; left: 236px; top: 252px; width: 46px; height: 58px; opacity: 0.22; filter: grayscale(1) contrast(1.2); }
+.idc-chip { position: absolute; left: 156px; top: 92px; width: 42px; height: 32px; }
+
+.idc-fields { position: absolute; left: 156px; right: 14px; top: 134px; display: grid; gap: 7px; }
+.idc-field { display: grid; gap: 1px; }
+.idc-label { font: 700 7.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--idc-label); }
+.idc-label [lang="km"] { font: 700 8px/1 var(--font-khmer); letter-spacing: 0; }
+.idc-value { font: 700 11px/1.25 var(--font-typewriter); }
+
+.idc-name { position: absolute; left: 16px; right: 16px; top: 256px; }
+.idc-name strong { display: block; margin-top: 4px; font: 400 25px/1 var(--font-woodtype); letter-spacing: 0.01em; text-transform: uppercase; }
+.idc-name-km { display: block; margin-top: 4px; font: 700 15px/1.3 var(--font-khmer); color: var(--krama-red); }
+.idc-sign { position: absolute; left: 16px; top: 336px; width: 150px; }
+.idc-sign p { margin: 10px 0 0; padding-bottom: 2px; border-bottom: 1px solid rgb(0 0 0 / 0.35); font: 400 36px/0.9 var(--font-signature); color: #1C2B5A; rotate: -4deg; transform-origin: left; }
+
+/* hologram seal: a lotus on the foil, its colours shifting as the card moves */
+.idc-seal {
+  position: absolute;
+  left: 196px;
+  top: 318px;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: url("/holo-foil.webp") var(--hx) 40% / 220px;
+  filter: hue-rotate(var(--hue, 0deg)) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 0 0 1px rgb(0 0 0 / 0.1), inset 0 0 12px rgb(255 255 255 / 0.6);
+  opacity: 0.95;
+}
+.idc-seal svg { position: absolute; inset: 14px; width: 46px; height: 46px; }
+/* machine-readable zone, like a passport */
+.idc-mrz {
+  position: absolute;
+  inset: auto 0 0;
+  height: 62px;
+  margin: 0;
+  padding: 12px 14px 0;
+  background: #EEE6D4;
+  border-top: 1px solid rgb(0 0 0 / 0.1);
+  font: 700 11.2px/1.5 var(--font-typewriter);
+  letter-spacing: 0.06em;
+  color: #2A2A2A;
+  white-space: pre;
+}
+/* the foil laminate over a whole face, faint, and a gloss, both sliding with the angle */
+.idc-holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/holo-foil.webp") var(--hx) 30% / 360px;
+  filter: hue-rotate(var(--hue, 0deg));
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+.idc-gloss {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.45) 45%, transparent 55%) var(--hx) 50% / 260% 100%;
+  mix-blend-mode: soft-light;
+}
+
+/* back: magnetic stripe, contacts, a QR code to GitHub */
+.idc-stripe { position: absolute; left: 0; right: 0; top: 40px; height: 46px; background: linear-gradient(#1a1a1a, #2b2b2b 50%, #161616); }
+.idc-back-body { position: absolute; left: 18px; right: 18px; top: 104px; display: grid; gap: 14px; }
+.idc-back-title { font: 700 9px/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--idc-label); }
+.idc-back-title [lang="km"] { font: 700 10px/1.4 var(--font-khmer); letter-spacing: 0; }
+.idc-contacts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.idc-contacts li { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: baseline; }
+.idc-contacts b { font: 700 8px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--idc-label); }
+.idc-contacts span { font: 700 12px/1.3 var(--font-typewriter); overflow-wrap: anywhere; }
+.idc-qr-row { display: flex; gap: 14px; align-items: center; }
+.idc-qr { width: 104px; height: 104px; padding: 6px; flex: none; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+.idc-qr img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.idc-qr-row p { margin: 0; font: 700 11px/1.45 var(--font-typewriter); }
+.idc-qr-row small { display: block; margin-top: 4px; font: 400 9px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--idc-label); }
+.idc-fine { position: absolute; left: 18px; right: 18px; bottom: 18px; margin: 0; font: 400 8px/1.5 var(--font-mono); letter-spacing: 0.06em; color: var(--idc-label); text-align: center; }
+.idc-fine [lang="km"] { display: block; font: 500 9px/1.5 var(--font-khmer); letter-spacing: 0; }
+.idc-hint { font: 700 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+@media (prefers-reduced-motion: reduce) { .idc-hint-swing { display: none; } }
+
+/* ---------- Khmer collage decor ---------- */
+/* Photos of Bayon, Koh Ker, Preah Vihear, the Angkor Wat reliefs and the Neak Loeung bridge (public/khmer), treated as
+   photocopies. Prints are masks filled with the theme's ink; cut-outs carry their own paper border.
+   All of it sits under the content. */
+.khmer-cutout,
+.khmer-print-bridge,
+.khmer-frieze {
+  position: absolute;
+  z-index: -10;
+  pointer-events: none;
+  user-select: none;
+}
+.khmer-print {
+  background: var(--ink);
+  mask: var(--print) center / 100% 100% no-repeat;
+}
+.khmer-print-bridge { --print: url("/khmer/bridge-print.webp"); }
+
+/* faded temple photo behind a whole section, full page width, under the cut-outs too */
+.photo-backdrop {
+  position: absolute;
+  inset-block: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  z-index: -11;
+  pointer-events: none;
+  background: var(--backdrop) center / cover no-repeat;
+  filter: grayscale(1) sepia(0.5) contrast(1.15);
+  opacity: 0.2;
+  mix-blend-mode: multiply;
+  mask: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.photo-backdrop-bayon { --backdrop: url("/khmer/bayon-towers.webp"); }
+.photo-backdrop-bengMealea { --backdrop: url("/khmer/beng-mealea.webp"); }
+.photo-backdrop-preahVihear { --backdrop: url("/khmer/preah-vihear.webp"); }
+/* the carved panel repeated into a wall, like a temple's carved stone blocks */
+.photo-backdrop-carvedWall { background: url("/khmer/carved-flower.webp") 0 0 / 220px; opacity: 0.12; }
+/* on dark paper the print is a faint light ghost instead */
+[data-theme="dark"] .photo-backdrop { mix-blend-mode: screen; opacity: 0.1; }
+[data-theme="dark"] .photo-backdrop-carvedWall { opacity: 0.07; }
+[data-theme="dark"] .khmer-print-bridge { --print: url("/khmer/bridge-print-dark.webp"); }
+
+/* woven krama: wide bands, a gap, a thin line, repeated both ways; where bands cross the colour doubles
+   up, like real weaving: red and white. */
+.krama-weave {
+  --weave: var(--krama-red);
+  --weave-ground: var(--krama-paper);
+  --band: color-mix(in srgb, var(--weave) 55%, transparent);
+  background-color: var(--weave-ground);
+  background-image:
+    repeating-linear-gradient(90deg, var(--band) 0 14px, transparent 14px 20px, var(--band) 20px 23px, transparent 23px 34px),
+    repeating-linear-gradient(0deg, var(--band) 0 14px, transparent 14px 20px, var(--band) 20px 23px, transparent 23px 34px);
+}
+/* hover the board: the suit portrait swaps for the Khmer-dress illustration, in three quick steps */
+.pf-photo-alt { opacity: 0; }
+@media (hover: hover) {
+  .pf-photo, .pf-photo-alt { transition: opacity 0.24s steps(3); }
+  .pf-board:hover .pf-photo { opacity: 0; }
+  .pf-board:hover .pf-photo-alt { opacity: 1; }
+}
+
+/* a cream edge round the portrait, as if it were cut out and pasted onto the picture */
+.pf-photo-edge {
+  filter:
+    drop-shadow(3px 0 0 var(--krama-paper)) drop-shadow(-3px 0 0 var(--krama-paper))
+    drop-shadow(0 -3px 0 var(--krama-paper));
+}
+
+/* The hero photo is printed as the front-page picture of a torn newspaper clipping, "The Tisa Post": a real
+   scanned sheet of old newsprint, a masthead between two naga, a blue date bar, a headline, the photo with a
+   caption, and story columns cut off by the tear. A little Bayon stamp is stuck on and postmarked, and the
+   clipping tilts toward the pointer. Paper and print keep their colours in both themes. Sizes inside are in
+   cqw (of the frame's width), so the whole clipping scales as one piece. */
+.pf-frame {
+  --stamp-ink: #1F2A44;
+  --news-ink: #1B1A18;
+  --news-muted: #55514A;
+  --news-blue: #1F4E9A;
+  --photo-bg: #7FA3CF;
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 50%;
+  --sy: 50%;
+  container-type: inline-size;
+  /* stuck on the page a little crooked, like the tags */
+  rotate: -1.5deg;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+/* sits on the page: a tight contact shadow plus a soft lifted one */
+.pf-clipping {
+  filter:
+    drop-shadow(0 1px 0.5px rgb(40 25 5 / 0.35))
+    drop-shadow(0 6px 10px rgb(40 25 5 / 0.18))
+    drop-shadow(0 18px 28px rgb(40 25 5 / 0.14));
+}
+/* the torn edge comes from photo-frame.tsx as a clip-path */
+.pf-paper, .pf-sheen { position: absolute; inset: 0; }
+.pf-paper { background: url("/news-paper.webp") center / 100% 100% no-repeat, #F1ECE0; }
+/* light catching the paper as it tilts */
+.pf-sheen {
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--sx) var(--sy), rgb(255 250 235 / 0.42), transparent 45%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s;
+}
+.pf-frame.is-tilting .pf-sheen { opacity: 1; }
+
+/* masthead: Khmer and blackletter titles between two naga, a double rule, the blue date bar, the headline */
+.pf-mast { position: absolute; top: 2.2%; left: 5%; right: 5%; display: grid; color: var(--news-ink); }
+.pf-plate { display: flex; align-items: center; justify-content: center; gap: 2.4cqw; padding-bottom: 1.2cqw; border-bottom: 0.9cqw double var(--news-ink); }
+.pf-plate img { height: 11.5cqw; width: auto; filter: grayscale(1) contrast(1.3) brightness(0.9); mix-blend-mode: multiply; }
+.pf-plate img:last-child { transform: scaleX(-1); }
+.pf-plate div { display: grid; justify-items: center; }
+.pf-plate span { font: 400 2.5cqw/1.7 var(--font-moul); color: var(--news-blue); }
+.pf-plate b { font: 400 9.4cqw/0.95 var(--font-blackletter); white-space: nowrap; }
+.pf-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 2cqw;
+  margin-top: 0.9cqw;
+  padding: 0.8cqw 1.4cqw;
+  background: var(--news-blue);
+  color: #F6F2E8;
+  font: 700 1.65cqw/1.2 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.pf-headline { margin: 1.6cqw 0 0; font: 800 6cqw/1 var(--font-news); letter-spacing: -0.015em; text-align: center; }
+
+/* the picture: a halftoned faded newsprint blue behind the cut-out portrait, with a thin keyline */
+.pf-picture {
+  position: absolute;
+  inset: 29.5% 5% 18%;
+  overflow: hidden;
+  background:
+    radial-gradient(rgb(10 20 60 / 0.24) 1px, transparent 1.4px) 0 0 / 4px 4px,
+    linear-gradient(transparent 55%, rgb(255 255 255 / 0.18)),
+    var(--photo-bg);
+  box-shadow: inset 0 0 0 1px var(--news-ink);
+}
+/* the yellow sun with its short spiky rays, a cut-out sticker, behind the head like a halo */
+.pf-sun {
+  position: absolute;
+  left: 76%;
+  top: 34%;
+  width: 52%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url("/khmer/sun-rays.webp") center / contain no-repeat;
+}
+/* Angkor Wat photocopy across the shoulders, low enough that the towers stay in frame */
+.pf-angkor {
+  position: absolute;
+  left: -10%;
+  bottom: 3%;
+  width: 120%;
+  aspect-ratio: 1464 / 670;
+  background: url("/khmer/angkor-cutout.webp") center / 100% 100% no-repeat;
+}
+.pf-sun, .pf-angkor { filter: saturate(0.8) contrast(1.05); }
+
+.pf-caption {
+  position: absolute;
+  top: 82.6%;
+  left: 5%;
+  right: 5%;
+  margin: 0;
+  font: italic 400 2.05cqw/1.3 var(--font-news);
+  color: var(--news-muted);
+}
+.pf-caption b { font-style: normal; color: var(--news-ink); }
+/* body copy runs on past the tear, the way a clipping cuts a story off mid-sentence */
+.pf-columns {
+  position: absolute;
+  top: 86.6%;
+  left: 5%;
+  right: 5%;
+  bottom: 0;
+  overflow: hidden;
+  columns: 3;
+  column-gap: 2.6cqw;
+  column-rule: 1px solid rgb(27 26 24 / 0.3);
+  column-fill: auto;
+  font: 400 1.8cqw/1.42 var(--font-news);
+  color: var(--news-ink);
+  text-align: justify;
+  hyphens: auto;
+}
+.pf-columns p { margin: 0 0 0.5em; }
+
+/* the postmark: a round Phnom Penh date stamp cancelling the little stamp, wavy lines running across the
+   caption. Ink is uneven (the SVG filter eats patches of it) and darkens what's under it. */
+.pf-postmark {
+  position: absolute;
+  z-index: 11;
+  left: 3%;
+  top: 77%;
+  width: 52%;
+  rotate: -8deg;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.82;
+}
+
+/* little Bayon stamp stuck onto the clipping, low on the left */
+.pf-mini {
+  position: absolute;
+  z-index: 10;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0.5px rgb(0 0 0 / 0.35)) drop-shadow(1px 4px 5px rgb(0 0 0 / 0.2));
+}
+.pf-mini-paper {
+  display: block;
+  padding: 6px;
+  background: #F3E7CC;
+  mask:
+    radial-gradient(circle 3.5px at 5px 5px, transparent 97%, #000) -5px -5px / 10px 10px round,
+    linear-gradient(#000 0 0) content-box;
+}
+.pf-mini-pic { position: relative; display: block; aspect-ratio: 5 / 6; overflow: hidden; }
+.pf-mini-bayon { bottom: 3%; left: -4%; width: 22%; rotate: 6deg; }
+/* the floating tags, as airmail labels: cream paper inside a red-and-blue striped border, stamp-ink text */
+.pf-tag {
+  padding: 7px 12px;
+  border: 6px solid transparent;
+  background:
+    linear-gradient(#F6EBD2, #F6EBD2) padding-box,
+    repeating-linear-gradient(-45deg, #C8313A 0 7px, #F6EBD2 7px 12px, #2B4C8C 12px 19px, #F6EBD2 19px 24px) border-box;
+  box-shadow: inset 0 0 0 1.5px rgb(31 42 68 / 0.45);
+  color: var(--stamp-ink);
+  filter: drop-shadow(0 1px 0.5px rgb(0 0 0 / 0.3)) drop-shadow(1px 4px 6px rgb(0 0 0 / 0.18));
+}
+@media (min-width: 640px) { .pf-tag { padding: 9px 14px; } }
+/* stuck on: a little crooked, held by a strip of translucent paper tape across the top */
+.pf-tag { rotate: -3deg; }
+.bob + .bob .pf-tag { rotate: 2.5deg; }
+.pf-tag::before {
+  content: "";
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  width: 46px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -5deg;
+}
+/* see-through masking tape, on the tags and across the clipping's top corners */
+.pf-tag::before, .pf-tape {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 4px),
+    linear-gradient(rgb(255 255 255 / 0.25), transparent 40%),
+    rgb(222 204 160 / 0.62);
+  backdrop-filter: blur(0.4px) saturate(0.9);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  /* torn, zigzag ends */
+  clip-path: polygon(0 0, 100% 0, 95% 25%, 100% 50%, 95% 75%, 100% 100%, 0 100%, 5% 75%, 0 50%, 5% 25%);
+}
+.pf-tape {
+  position: absolute;
+  z-index: 10;
+  width: 22%;
+  height: 5.5cqw;
+  pointer-events: none;
+}
+.pf-tape-tr { top: 0.5%; right: -7%; rotate: 45deg; }
+.pf-tape-tl { top: 0.5%; left: -7%; rotate: -45deg; }
+
+/* photocopied cut-outs, tilted, with a hard shadow. On phones they're small and sit in a corner; from
+   768px they tuck in behind their section's content (beside the title, or under a card's corner);
+   from 1400px they move out onto the page edges. */
+.khmer-cutout {
+  width: var(--cw);
+}
+.khmer-cutout-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(var(--offset-md) var(--offset-md) 0 var(--ink));
+}
+/* phones: small, in the corner of the section's top padding (or under the card) */
+.khmer-cutout-face   { --cw: 62px; top: 4px; right: 10px; rotate: 6deg; }
+.khmer-cutout-relief { --cw: 54px; top: 2px; right: 12px; rotate: -5deg; }
+.khmer-cutout-kohKer { --cw: 104px; bottom: -30px; left: 14px; rotate: -5deg; }
+.khmer-cutout-preahVihear { --cw: 92px; top: 10px; right: 12px; left: auto; rotate: 4deg; }
+@media (min-width: 768px) {
+  .khmer-cutout-face   { --cw: 118px; top: 34px; right: 40px; rotate: 5deg; }
+  .khmer-cutout-relief { --cw: 104px; top: 28px; right: 44px; rotate: -4deg; }
+  .khmer-cutout-kohKer { --cw: 150px; bottom: -14px; left: 36px; rotate: -5deg; }
+  /* in the empty grid slot after the last project */
+  .khmer-cutout-preahVihear { --cw: 220px; top: auto; bottom: 260px; right: 64px; rotate: 3deg; }
+}
+.khmer-crown {
+  position: absolute;
+  top: -34px;
+  left: 4px;
+  width: 58px;
+  rotate: -16deg;
+  color: var(--yellow);
+}
+.khmer-tear {
+  position: absolute;
+  top: 6%;
+  height: 88%;
+  width: 56%;
+  background: var(--pink);
+  mask: url("/khmer/paper-tear.svg") center / 100% 100% no-repeat;
+}
+.khmer-cutout-right .khmer-tear { left: -22%; rotate: -6deg; }
+.khmer-cutout-left  .khmer-tear { right: -22%; rotate: 6deg; }
+.khmer-cutout-sparks {
+  position: absolute;
+  top: -22px;
+  width: 34px;
+  color: var(--ink);
+}
+.khmer-cutout-left  .khmer-cutout-sparks { right: -26px; scale: -1 1; }
+.khmer-cutout-right .khmer-cutout-sparks { left: -26px; }
+@media (min-width: 1400px) {
+  .khmer-cutout-face   { --cw: 160px; top: 112px; right: calc(50% - 50vw - 26px); rotate: -4deg; }
+  .khmer-cutout-relief { --cw: 136px; top: 160px; right: calc(50% - 50vw - 26px); rotate: -4deg; }
+  .khmer-cutout-kohKer { --cw: 184px; top: 144px; bottom: auto; left: calc(50% - 50vw - 26px); rotate: 4deg; }
+  .khmer-cutout-preahVihear { --cw: 260px; right: 80px; }
+}
+
+/* the bridge, top right of the work section, standing on the gallery's divider line */
+.khmer-print-bridge {
+  display: none;
+  width: 264px;
+  aspect-ratio: 1600 / 909;
+  opacity: 0.85;
+}
+@media (min-width: 1024px) { .khmer-print-bridge { display: block; } }
+
+/* krama: the red-and-white checked cotton scarf, here as a strip of tape holding a cut-out down */
+.krama-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: -5deg;
+  border: var(--border-thin) solid var(--on-accent);
+  background: var(--krama) 0 0 / 10px 10px, var(--krama-paper);
+  opacity: 0.94;
+}
+.khmer-cutout-left .krama-tape { rotate: 6deg; }
+
+/* krama trim: the woven end of a krama just inside the top and bottom edges of a strip. From the
+   outer edge in: two rows of checks, then a solid stripe. Red by default; .krama-trim-blue for blue. */
+.krama-trim {
+  --trim: var(--krama-red);
+  --trim-check: color-mix(in srgb, var(--trim) 62%, transparent);
+  position: relative;
+}
+.krama-trim-blue { --trim: #1E3A9E; }
+.krama-trim::before,
+.krama-trim::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 13px;
+  z-index: 1;
+  pointer-events: none;
+}
+.krama-trim::before {
+  top: 0;
+  background:
+    linear-gradient(90deg, var(--trim-check) 50%, transparent 50%) 0 0 / 10px 10px repeat-x,
+    linear-gradient(var(--trim-check) 5px, transparent 5px) 0 0 / 10px 10px repeat-x,
+    linear-gradient(var(--krama-paper), var(--krama-paper)) 0 0 / 100% 10px no-repeat,
+    linear-gradient(var(--trim), var(--trim)) 0 10px / 100% 3px no-repeat;
+}
+.krama-trim::after {
+  bottom: 0;
+  background:
+    linear-gradient(var(--trim), var(--trim)) 0 0 / 100% 3px no-repeat,
+    linear-gradient(90deg, var(--trim-check) 50%, transparent 50%) 0 3px / 10px 10px repeat-x,
+    linear-gradient(var(--trim-check) 5px, transparent 5px) 0 3px / 10px 10px repeat-x,
+    linear-gradient(var(--krama-paper), var(--krama-paper)) 0 3px / 100% 10px no-repeat;
+}
+
+/* two ticker bands crossed in an X; they overhang the screen edges so the tilt never shows a gap */
+.ticker-cross {
+  display: grid;
+  padding-block: 22px 40px;
+}
+.ticker-cross > * {
+  grid-area: 1 / 1;
+  width: 108vw;
+  margin-left: calc(50% - 54vw);
+}
+.ticker-front { rotate: -4deg; z-index: 1; }
+.ticker-back  { rotate: 4deg; }
+@media (min-width: 768px) {
+  .ticker-cross { padding-block: 34px; }
+  .ticker-front { rotate: -2.4deg; }
+  .ticker-back  { rotate: 2.4deg; }
+}
+
+/* relief strip: a thin slice of the Angkor Wat reliefs in black-and-white, under a card's header or image */
+.relief-strip {
+  display: block;
+  flex-shrink: 0;
+  height: 26px;
+  border-bottom: var(--border-thick) solid var(--ink);
+  background: #171717 url("/khmer/relief-band.webp") center / auto 100% repeat-x;
+}
+
+/* flower sticker: stuck over a card's edge or corner, so only a little of it overlaps the card's padding */
+.flower-sticker {
+  position: absolute;
+  z-index: 2;
+  rotate: var(--flower-tilt, 8deg);
+  pointer-events: none;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+.flower-sticker img { display: block; width: 100%; height: auto; }
+.flower-sticker-md { width: 96px; }
+.flower-sticker-sm { width: 68px; }
+@media (min-width: 640px) {
+  .flower-sticker-md { width: 150px; }
+  .flower-sticker-sm { width: 92px; }
+}
+
+/* sampeah sticker: the figure is cut off at the hips, so it always stands on a line (a floor, a border) */
+.sampeah-sticker {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(5px 5px 0 var(--ink));
+}
+.sampeah-sticker img { display: block; width: 100%; height: auto; }
+/* in the hero, Tisa hides behind the greeting and pops up to say it when the pointer comes over the banner.
+   Touch screens can't hover, so there the sticker just stays up. */
+@media (hover: hover) {
+  .hero-greet .sampeah-sticker {
+    opacity: 0;
+    translate: -30% 35%;
+    scale: 0.85;
+    transition: opacity 0.18s, translate 0.18s ease-in, scale 0.18s ease-in;
+  }
+  .hero-greet:hover .sampeah-sticker {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition: opacity 0.2s, translate 0.45s cubic-bezier(0.34, 1.7, 0.5, 1), scale 0.45s cubic-bezier(0.34, 1.7, 0.5, 1);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: reduce) {
+  .hero-greet .sampeah-sticker, .hero-greet:hover .sampeah-sticker { translate: none; scale: none; transition: opacity 0.2s; }
+}
+
+/* hero greeting: a scrap of red krama with fringed ends, woven checks and a gentle fold, taped to the page, the
+   greeting screen-printed on it in Koulen. Cloth and print keep their colours in both themes. */
+.krama-cloth {
+  --band: color-mix(in srgb, var(--krama-red) 55%, transparent);
+  font-family: var(--font-koulen);
+  font-weight: 400;
+  color: #F6EFE2;
+  text-shadow: 0.04em 0.04em 0 rgb(110 15 30 / 0.6);
+  background-color: var(--krama-paper);
+  background-image:
+    linear-gradient(100deg, rgb(255 255 255 / 0.14), transparent 28%, rgb(60 0 10 / 0.12) 52%, transparent 72%, rgb(255 255 255 / 0.1)),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.09) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, var(--band) 0 14px, transparent 14px 20px, var(--band) 20px 23px, transparent 23px 34px),
+    repeating-linear-gradient(0deg, var(--band) 0 14px, transparent 14px 20px, var(--band) 20px 23px, transparent 23px 34px);
+  filter: drop-shadow(0 1px 0.6px rgb(40 25 5 / 0.35)) drop-shadow(0 8px 12px rgb(40 25 5 / 0.2));
+}
+/* the fringe: loose red and cream threads hanging out of both ends, uneven in length */
+.krama-cloth::before, .krama-cloth::after {
+  content: "";
+  position: absolute;
+  top: 3%;
+  bottom: 3%;
+  width: clamp(12px, 3vw, 22px);
+  background: repeating-linear-gradient(180deg, #A8283C 0 2px, transparent 2px 4px, #EFE3CF 4px 6px, transparent 6px 8px);
+}
+.krama-cloth::before {
+  right: 100%;
+  clip-path: polygon(100% 0, 30% 2%, 10% 9%, 35% 15%, 0 24%, 25% 31%, 8% 40%, 30% 47%, 2% 56%, 28% 63%, 12% 71%, 34% 78%, 5% 86%, 26% 93%, 15% 100%, 100% 100%);
+}
+.krama-cloth::after {
+  left: 100%;
+  clip-path: polygon(0 0, 75% 3%, 92% 10%, 66% 17%, 100% 25%, 70% 33%, 90% 41%, 64% 49%, 97% 57%, 72% 65%, 88% 73%, 62% 80%, 96% 88%, 74% 95%, 85% 100%, 0 100%);
+}
+/* see-through tape across its top left corner */
+.krama-cloth-tape {
+  position: absolute;
+  z-index: 2;
+  top: -6px;
+  left: 18px;
+  width: 92px;
+  height: 26px;
+  rotate: -8deg;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 1px, transparent 1px 4px),
+    linear-gradient(rgb(255 255 255 / 0.25), transparent 40%),
+    rgb(222 204 160 / 0.62);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
+  clip-path: polygon(0 0, 100% 0, 95% 25%, 100% 50%, 95% 75%, 100% 100%, 0 100%, 5% 75%, 0 50%, 5% 25%);
+  pointer-events: none;
+}
+
+/* "Hello, I'm" in fat wood type, the full name on a newsprint-blue band below it, sized so all eleven letters fit
+   the column */
+.hero-hello {
+  font-family: var(--font-woodtype);
+  font-weight: 400;
+  font-size: min(50px, 9.5vw);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+}
+@media (min-width: 1024px) { .hero-hello { font-size: clamp(36px, 4.4vw, 54px); } }
+.hero-name {
+  display: block;
+  width: fit-content;
+  margin-top: 0.06em;
+  padding: 0 0.22em;
+  white-space: nowrap;
+  background: #1F4E9A;
+  color: #FBF4EA;
+}
+/* the job, typed on a strip of label paper; a wrapped line gets its own strip */
+.hero-role { font: 700 15px/2.1 var(--font-typewriter); letter-spacing: 0.02em; }
+@media (min-width: 640px) { .hero-role { font-size: 17.5px; } }
+.hero-role span {
+  padding: 5px 8px;
+  background: #FBF4EA;
+  color: #111111;
+  border: 1px solid rgb(17 17 17 / 0.2);
+  box-shadow: 2px 2px 0 rgb(17 17 17 / 0.15);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* the main call to action, in the same newsprint blue as the name */
+.btn-news { background: #1F4E9A; color: #FBF4EA; }
+
+/* old riel note: slightly faded, taped down by two corners */
+.riel-note {
+  position: relative;
+  width: 340px;
+  rotate: -3deg;
+  pointer-events: none;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+.riel-note img { display: block; width: 100%; height: auto; filter: sepia(0.25) saturate(0.85); }
+.riel-note::before, .riel-note::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 64px;
+  height: 20px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 2px, transparent 2px 5px),
+    rgb(214 190 140 / 0.85);
+  clip-path: polygon(0 0, 100% 0, 95% 25%, 100% 50%, 95% 75%, 100% 100%, 0 100%, 5% 75%, 0 50%, 5% 25%);
+}
+.riel-note::before { top: -6px; left: -18px; rotate: -38deg; }
+.riel-note::after { bottom: -6px; right: -18px; rotate: -38deg; }
+
+/* old photo print: a faded snapshot in a cream border, the place written on the wider bottom edge */
+.old-photo {
+  position: absolute;
+  width: 240px;
+  margin: 0;
+  padding: 10px 10px 0;
+  background: #F6EFDF;
+  color: #1F2A44;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px var(--page-ink, var(--ink)), 7px 7px 0 3px var(--page-ink, var(--ink));
+}
+.old-photo img { display: block; width: 100%; height: auto; filter: sepia(0.55) saturate(0.75) contrast(1.05); }
+.old-photo::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 72px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 2px, transparent 2px 5px),
+    rgb(214 190 140 / 0.85);
+  clip-path: polygon(0 0, 100% 0, 95% 25%, 100% 50%, 95% 75%, 100% 100%, 0 100%, 5% 75%, 0 50%, 5% 25%);
+}
+.old-photo figcaption {
+  padding: 9px 2px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* flag sticker: the flag on cream sticker paper, tilted, with tape over one corner */
+.flag-sticker {
+  position: relative;
+  display: block;
+  width: 64px;
+  padding: 4px;
+  align-self: center;
+  background: #FBF4EA;
+  border-radius: 3px;
+  rotate: 6deg;
+  pointer-events: none;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+.flag-sticker img { display: block; width: 100%; height: auto; }
+.flag-sticker::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -5px;
+  left: -12px;
+  width: 34px;
+  height: 12px;
+  rotate: -35deg;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.22) 0 2px, transparent 2px 5px),
+    rgb(214 190 140 / 0.85);
+  clip-path: polygon(0 0, 100% 0, 95% 25%, 100% 50%, 95% 75%, 100% 100%, 0 100%, 5% 75%, 0 50%, 5% 25%);
+}
+@media (min-width: 640px) { .flag-sticker { width: 84px; padding: 5px; } }
+
+/* postage stamp: perforated paper (holes only in the margin), a duotone picture, a postmark across it */
+.khmer-stamp {
+  position: absolute;
+  z-index: -10;
+  display: none;
+  width: 118px;
+  rotate: 6deg;
+  pointer-events: none;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+.khmer-stamp-paper {
+  display: block;
+  padding: 9px;
+  background: #FFFDF8;
+  mask:
+    radial-gradient(circle 4px at 5px 5px, transparent 97%, #000) -5px -5px / 10px 10px round,
+    linear-gradient(#000 0 0) content-box;
+}
+.khmer-stamp-paper img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--border-thin) solid #171717;
+}
+/* the round cancel overlaps the stamp's corner; the wavy lines run off onto the page */
+.khmer-postmark {
+  position: absolute;
+  top: 26px;
+  right: -76px;
+  width: 104px;
+  rotate: -10deg;
+  color: color-mix(in srgb, var(--ink) 75%, transparent);
+}
+@media (min-width: 768px) { .khmer-stamp { display: block; } }
+
+/* torn strip of temple relief, black ragged edge around a photocopy, full-bleed */
+.khmer-band {
+  position: absolute;
+  z-index: -10;
+  left: 50%;
+  width: 100vw;
+  height: clamp(46px, 6vw, 84px);
+  translate: -50% 0;
+  rotate: 1.2deg;
+  pointer-events: none;
+  background: #171717;
+  mask: url("/khmer/torn-band.svg") 0 0 / 100% 100%;
+}
+.khmer-band > span {
+  position: absolute;
+  inset: 5px 0;
+  background: url("/khmer/relief-band.webp") center / auto 100% repeat-x;
+  mask: url("/khmer/torn-band.svg") 0 0 / 100% 100%;
+}
+
+/* carved lotus-petal band, full-bleed */
+.khmer-frieze {
+  left: 50%;
+  width: 100vw;
+  height: 22px;
+  translate: -50% 0;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  mask: url("/khmer/kbach-frieze.svg") center / auto 100% repeat-x;
+}
 
 /* ---------- intro ---------- */
 html[data-intro="play"] { overflow: hidden; }
@@ -333,102 +1865,218 @@ html:not([data-intro="play"]) .intro { display: none; }
   background-image: radial-gradient(color-mix(in srgb, var(--ink) 14%, transparent) 1.2px, transparent 1.2px);
   background-size: 22px 22px;
 }
-.intro-brick .brick-studs { top: calc(-1 * clamp(9px, 2vw, 16px)); left: 16%; right: 16%; }
-.intro-brick .brick-studs span { width: clamp(12px, 3.6vw, 34px); height: clamp(9px, 2vw, 16px); }
-.intro-car {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 46px;
-  height: 30px;
-  translate: 0 -50%;
-  scale: 1.5;
-}
-@media (min-width: 768px) { .intro-car { scale: 2.2; } }
 
-.hazard {
-  height: 16px;
-  background: repeating-linear-gradient(-45deg, var(--on-accent) 0 12px, var(--yellow) 12px 24px);
-  border-bottom: var(--border-thick) solid var(--on-accent);
-}
-.brick {
-  --brick: var(--surface);
+/* intro start key: an old railway ticket on thin card, with the conductor's stub on the right behind a row of
+   perforation holes. Card and print keep their colours in both themes. Pressing it punches a hole (the --pr mask
+   layer grows from 0) and tears off the stub; see start() in components/intro.tsx. Sizes are in cqw (of the
+   ticket's width), so it scales as one piece. */
+.intro-ticket-wrap {
+  --card: #ECE0C3;
+  --tk-ink: #1F2A44;
+  --tk-red: #A3283A;
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 50%;
+  --sy: 50%;
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 16px 8px 8px;
-  background: var(--brick);
-  border: var(--border-thick) solid var(--ink);
-  box-shadow: 4px 4px 0 var(--ink);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1;
-  transition: translate 140ms, rotate 140ms, box-shadow 140ms;
+  width: min(780px, calc(100vw - 32px));
+  container-type: inline-size;
+  rotate: -1.2deg;
+  transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
-.brick:hover { translate: 0 -5px; rotate: -2deg; box-shadow: 6px 10px 0 var(--ink); }
-.brick:active { translate: 4px 4px; rotate: 0deg; box-shadow: 0 0 0 var(--ink); }
-/* labels are a deep shade of the brick's own color (all ≥ 4.5:1 contrast) */
-.brick { color: var(--brick-ink, var(--ink)); }
-.brick-yellow { --brick: var(--yellow); --brick-ink: color-mix(in srgb, var(--yellow) 38%, black); }
-.brick-pink   { --brick: var(--pink);   --brick-ink: color-mix(in srgb, var(--pink) 30%, black); }
-.brick-blue   { --brick: var(--blue);   --brick-ink: color-mix(in srgb, var(--blue) 20%, black); }
-.brick-mint   { --brick: var(--mint);   --brick-ink: color-mix(in srgb, var(--mint) 30%, black); }
-/* white bricks take the shade of whatever they sit on */
-.plate-mint .brick-surface { --brick-ink: color-mix(in srgb, var(--mint) 45%, black); }
-.on-yellow .brick-surface  { --brick-ink: color-mix(in srgb, var(--yellow) 45%, black); }
-.brick-studs {
-  position: absolute;
-  top: -11px;
-  left: 10px;
-  right: 10px;
+.intro-ticket {
   display: flex;
-  justify-content: space-around;
-  pointer-events: none;
+  width: 100%;
+  aspect-ratio: 2.75 / 1;
+  text-align: left;
+  cursor: pointer;
+  /* thin card on the page: a tight contact shadow and a soft one */
+  filter:
+    drop-shadow(0 1px 0.6px rgb(40 25 5 / 0.4))
+    drop-shadow(0 8px 14px rgb(40 25 5 / 0.18))
+    drop-shadow(0 22px 30px rgb(40 25 5 / 0.12));
 }
-.brick-studs span {
-  width: 16px;
-  height: 11px;
-  background: var(--brick);
-  border: var(--border-thick) solid var(--ink);
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
+@container (max-width: 560px) { .intro-ticket { aspect-ratio: 1.8 / 1; } }
+/* both pieces: card stock with the scanned paper's fibres through it, faded towards the edges */
+.tk-main, .tk-stub {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(120 80 30 / 0.18) 100%),
+    radial-gradient(ellipse at 8% 12%, rgb(140 95 40 / 0.16), transparent 40%),
+    url("/news-paper.webp") center top / 100% auto,
+    var(--card);
+  background-blend-mode: normal, normal, multiply, normal;
+  color: var(--tk-ink);
 }
-.brick-badge {
+/* main part: a round notch on the left, half holes down its right edge, and the conductor's punch */
+.tk-main {
+  --pr: 0px;
+  flex: 1;
+  border-radius: 7px 0 0 7px;
+  mask:
+    radial-gradient(circle 3.4cqw at 0 50%, #0000 98%, #000),
+    radial-gradient(circle 0.62cqw at 100% 50%, #0000 88%, #000) 0 0 / 100% 2.1cqw repeat-y,
+    radial-gradient(circle var(--pr) at 82% 70%, #0000 96%, #000);
+  mask-composite: intersect;
+  padding: 3.8cqw 4.4cqw 3.2cqw 6.4cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tk-stub {
+  width: 19%;
+  border-radius: 0 7px 7px 0;
+  mask:
+    radial-gradient(circle 3.4cqw at 100% 50%, #0000 98%, #000),
+    radial-gradient(circle 0.62cqw at 0 50%, #0000 88%, #000) 0 0 / 100% 2.1cqw repeat-y;
+  mask-composite: intersect;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  border: var(--border-thin) solid var(--ink);
-  background: white;
-  color: var(--on-accent);
 }
-.brick-wip { border-style: dashed; }
-.brick-wip .brick-studs span { border-style: dashed; }
+/* security print: fine interlaced waves, like a banknote */
+.tk-guilloche { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.28; }
+.tk-guilloche path { fill: none; stroke: #3E7F78; stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+.tk-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2cqw;
+  font: 700 clamp(8.5px, 1.55cqw, 12.5px)/1.25 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.tk-row b { color: var(--tk-red); }
+.tk-row [lang="km"] { font-family: var(--font-khmer); letter-spacing: 0; text-transform: none; }
+.tk-rule { position: relative; border: 0; border-top: 2px dashed rgb(31 42 68 / 0.45); margin: 1.4cqw 0 0; }
+.tk-title { position: relative; display: grid; gap: 0.6cqw; text-align: center; }
+.tk-title strong { font: 400 clamp(20px, 5.5cqw, 44px)/0.95 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; }
+.tk-title span { font: 500 clamp(13px, 2.5cqw, 20px)/1.4 var(--font-khmer); }
+/* serial number from a numbering machine: red, a touch crooked, a little heavy on one side */
+.tk-serial { color: var(--tk-red); font: 700 clamp(10px, 1.9cqw, 15px)/1 var(--font-mono); letter-spacing: 0.18em; rotate: -1.5deg; text-shadow: 0.5px 0 0 var(--tk-red); }
+@container (max-width: 560px) {
+  .tk-hide-sm { display: none; }
+  .tk-main { padding-top: 5cqw; padding-bottom: 4.4cqw; }
+}
+.tk-stub-inner {
+  position: relative;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font: 700 clamp(7.5px, 1.25cqw, 10.5px)/1.2 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.tk-stub-inner .tk-serial { rotate: none; font-size: clamp(9px, 1.7cqw, 14px); letter-spacing: 0.1em; }
+.tk-stub-inner [lang="km"] { font-family: var(--font-khmer); letter-spacing: 0; font-size: clamp(9px, 1.6cqw, 13px); }
+/* the VALID date stamp, in uneven red ink */
+.tk-postmark {
+  position: absolute;
+  z-index: 2;
+  right: 3%;
+  top: 27%;
+  width: 16%;
+  rotate: 14deg;
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* light catching the card as it tilts */
+.tk-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--sx) var(--sy), rgb(255 250 235 / 0.5), transparent 45%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s;
+}
+.intro-ticket-wrap.is-tilting .tk-sheen { opacity: 1; }
+/* the punched-out disc of card, which drops when the conductor punches */
+.tk-chad {
+  position: absolute;
+  z-index: 3;
+  /* over the punch: 82% across the main part, which is 81% of the ticket */
+  left: 66.4%;
+  top: 70%;
+  width: 1.9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: url("/news-paper.webp") center / 400%, var(--card);
+  background-blend-mode: multiply;
+  box-shadow: 0 1px 1.5px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
 
-/* bricks drop onto the baseplate as it scrolls into view */
+/* intro scrapbook: the snapshots, flower and riel note sit straight on the paper, not tucked behind cards */
+.intro .old-photo, .intro .flower-sticker { z-index: 0; }
+
+/* ---------- intro, stage 2: the trip ---------- */
+/* The journey is painted on a canvas (components/intro-scene.ts); the steam is laid over it. */
+.intro { --steam: #F3EEE6; }
+/* the train's steam: fills the screen, then lifts away; puffed edges on both sides */
+.intro-steam {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  visibility: hidden;
+  pointer-events: none;
+  background: radial-gradient(rgb(23 23 23 / 0.08) 1px, transparent 1.4px) 0 0 / 6px 6px, var(--steam);
+}
+.intro-steam::before, .intro-steam::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--steam);
+}
+.intro-steam::before {
+  bottom: calc(100% - 1px);
+  mask:
+    radial-gradient(circle at 30px 60px, #000 36px, transparent 37px) 0 0 / 120px 60px repeat-x,
+    radial-gradient(circle at 90px 60px, #000 52px, transparent 53px) 0 0 / 120px 60px repeat-x;
+}
+.intro-steam::after {
+  top: calc(100% - 1px);
+  mask:
+    radial-gradient(circle at 30px 0, #000 52px, transparent 53px) 0 0 / 120px 60px repeat-x,
+    radial-gradient(circle at 90px 0, #000 36px, transparent 37px) 0 0 / 120px 60px repeat-x;
+}
+
+/* skill stamps drop onto their sheet as it scrolls into view */
 @supports (animation-timeline: view()) {
-  .brick {
-    animation: brick-drop linear both;
+  .skill-stamp {
+    animation: stamp-drop linear both;
     animation-timeline: view();
     animation-range: entry calc(var(--i, 0) * 6%) entry calc(45% + var(--i, 0) * 6%);
   }
 }
-@keyframes brick-drop {
+@keyframes stamp-drop {
   from { transform: translateY(-36px); opacity: 0; }
   to   { transform: none; opacity: 1; }
 }
 }
 
+/* Suspend the looping decorations under the intro, offscreen and in hidden tabs. */
+:is(html[data-intro="play"], [data-paused]) :is(.marquee-track, .status-dot, .bob, .flap > span),
+:is(.bob, .status-dot)[data-paused] {
+  animation-play-state: paused;
+}
+main[data-light-effects] :is(.bob, .status-dot, .skill-stamp) { animation: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .marquee-track, .status-dot, .bob, .car-puff { animation: none; }
-  .car { animation: none; left: 100%; top: 100%; rotate: 180deg; }
-  .brutal, .btn, .sticker, .brick { transition: none; }
-  .brick { animation: none; }
-  .stud-press, .flap > span { animation: none; }
+  .marquee-track, .status-dot, .bob { animation: none; }
+  .brutal, .btn, .sticker, .skill-stamp { transition: none; }
+  .skill-stamp { animation: none; }
+  .flap > span { animation: none; }
   .flap > span:not(:first-child) { visibility: hidden; }
+  .pf-frame { transition: none; }
 }

@@ -1,0 +1,327 @@
+<title>Notice Board Award</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@700&family=Kantumruy+Pro:wght@500;700&family=Moul&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,800;1,6..72,400&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Layout: page header, then the stage holding the award window: a real school notice board built from photographs
+   (cork, wooden frame, pushpins, tape, paper, index cards, sticky notes, a clipping). Only the words are code.
+   The board is a physical object, so its colours stay the same in both themes; the page around it follows the theme. */
+:root {
+  --bg: #FFF6E5;
+  --fg: #111111;
+  --muted: #4A4540;
+  --dots: #11111118;
+  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-type: "Courier Prime", "Courier New", monospace;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+  --font-khmer: "Kantumruy Pro", "Space Grotesk", system-ui, sans-serif;
+  --font-moul: "Moul", "Kantumruy Pro", serif;
+  /* the board */
+  --ink: #23242A;
+  --pen: #1F3FA8;
+  --red: #B42B2B;
+  --pencil: #5F5A50;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #141414; --fg: #FFF6E5; --muted: #BDB5A8; --dots: #FFF6E512; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #141414; --fg: #FFF6E5; --muted: #BDB5A8; --dots: #FFF6E512; color-scheme: dark; }
+[hidden] { display: none !important; }
+body {
+  background: radial-gradient(var(--dots) 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1180px; margin: 0 auto; padding-block: 36px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px;
+}
+header { display: grid; gap: 6px; max-width: 66ch; }
+.eyebrow { font: 700 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.stage { padding: clamp(10px, 3vw, 36px); background: #6E6A63; display: grid; min-width: 0; }
+.reopen { justify-self: center; margin: 60px 0; font: 700 24px/1 var(--font-hand); padding: 16px 22px; border: 0; cursor: pointer;
+  background: url("board/sticky-2.webp") center / 100% 100%; color: #3A2D00; rotate: -2deg; filter: drop-shadow(2px 5px 5px #0006); }
+
+/* ---------- the board ---------- */
+.board { position: relative; height: min(880px, 92dvh); display: flex; flex-direction: column; padding: 24px; min-width: 0; filter: drop-shadow(0 26px 30px #0009); }
+.wood { position: absolute; pointer-events: none; z-index: 4; }
+.wood.t, .wood.b { left: 0; right: 0; height: 26px; background: url("board/wood-1.webp") center / 100% 100%; }
+.wood.t { top: 0; } .wood.b { bottom: 0; scale: -1 1; }
+.wood.l, .wood.r { top: 14px; bottom: 14px; width: 26px; background: url("board/wood-v.webp") center / 100% 100%; }
+.wood.l { left: 0; } .wood.r { right: 0; scale: -1 1; }
+.cork {
+  position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: url("board/cork.webp") center / cover, #B98A57;
+  box-shadow: inset 0 8px 14px -6px #000a, inset 0 -4px 10px -6px #0008, inset 6px 0 10px -6px #0008, inset -6px 0 10px -6px #0008;
+}
+.light { /* one light from the top left falls over everything on the board */
+  position: absolute; inset: 24px; z-index: 3; pointer-events: none;
+  background: radial-gradient(130% 110% at 12% 0%, #fff4dc22, transparent 45%, #1a0e0533 100%);
+}
+.split { display: grid; gap: 18px; padding: clamp(18px, 3dvh, 32px) clamp(20px, 2.4vw, 34px); min-height: 100%; box-sizing: border-box; }
+@media (min-width: 860px) { .split { grid-template-columns: 1fr 1fr; gap: clamp(22px, 2.6vw, 38px); align-items: center; } }
+.paper { position: relative; filter: drop-shadow(2px 6px 5px #0007); }
+.pin { position: absolute; z-index: 2; width: 24px; height: auto; filter: drop-shadow(3px 6px 3px #0007); pointer-events: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid #4D7CFE; outline-offset: 3px; }
+
+/* left: the pinned photo */
+.media { display: flex; flex-direction: column; align-items: center; gap: clamp(12px, 2.2dvh, 24px); min-width: 0; padding-top: 6px; }
+.actions { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 1.8vw, 24px); flex-wrap: wrap; width: 100%; }
+@media (min-width: 860px) { .actions { flex-wrap: nowrap; } }
+.print { width: 100%; aspect-ratio: 1004 / 645; rotate: -1.6deg; transition: rotate .3s; }
+.print.tilt { rotate: 1.2deg; }
+.print .frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.print .hole { position: absolute; left: 6.27%; right: 6.57%; top: 10.08%; bottom: 13.64%; background: #1d1c1b; overflow: hidden; }
+.zoom { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoom img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zoom img.portrait { object-fit: contain; }
+.print > .pin { top: -4px; left: calc(50% - 12px); }
+.badge { position: absolute; z-index: 2; right: 9%; bottom: 17%; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: #FBF7EC; color: var(--pen); box-shadow: 0 2px 6px #0006; pointer-events: none; transition: scale .15s; }
+.badge svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.print:hover .badge { scale: 1.12; }
+.tape-cap { margin: -6px 0 0; padding: 12px 38px 14px; font-size: clamp(23px, 3dvh, 28px) !important; background: url("board/tape-3.webp") center / 100% 100%; rotate: 1.4deg;
+  font: 700 25px/1 var(--font-hand); color: var(--ink); filter: drop-shadow(1px 2px 2px #0004); text-align: center; }
+.tape-cap small { margin-right: 8px; font-size: 19px; color: var(--red); }
+.thumbs { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.thumbs button { position: relative; width: clamp(84px, 12dvh, 124px); aspect-ratio: 1004 / 645; padding: 0; border: 0; background: none; opacity: .78; transition: translate .2s, opacity .2s; }
+.thumbs button:nth-child(1) { rotate: 2.5deg; } .thumbs button:nth-child(2) { rotate: -3deg; } .thumbs button:nth-child(3) { rotate: 1.5deg; }
+.thumbs button[aria-current="true"] { opacity: 1; translate: 0 -4px; }
+.thumbs .hole { position: absolute; left: 6.27%; right: 6.57%; top: 10.08%; bottom: 13.64%; background: #1d1c1b; overflow: hidden; }
+.thumbs .hole img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbs .frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thumbs .pin { width: 17px; top: -5px; left: calc(50% - 8px); }
+
+/* right: notices */
+.notes { display: grid; gap: clamp(16px, 2.6dvh, 28px); align-content: start; min-width: 0; }
+.notice { padding: 7% 7% 6%; background: url("board/paper-1.webp") center / 100% 100%; color: var(--ink); rotate: .7deg; font-family: var(--font-type); }
+.notice > .pin { top: 1.2%; left: calc(47.5% - 12px); }
+.notice h2 { margin: 0; font: 400 clamp(19px, 2.6dvh, 23px)/1.7 var(--font-moul); padding-right: 140px; }
+.notice .en { margin: 0; font: 700 12px/1 var(--font-type); letter-spacing: .32em; text-transform: uppercase; color: var(--pencil); }
+.stamp {
+  position: absolute; right: 7%; top: 9%; padding: 7px 12px 5px; border: 3.5px solid var(--red); border-radius: 4px; color: var(--red);
+  font: 700 22px/1 var(--font-type); letter-spacing: .1em; text-transform: uppercase; rotate: -9deg; opacity: .82; mix-blend-mode: multiply;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px 80px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px 80px;
+}
+.notice .event { margin: 12px 0 0; font: 700 clamp(17px, 2.3dvh, 20px)/1.3 var(--font-type); text-transform: uppercase; }
+.notice .org { margin: 4px 0 0; font-size: clamp(13.5px, 1.8dvh, 15px); line-height: 1.45; color: var(--pencil); }
+.notice .detail { margin: 10px 0 0; font-size: clamp(14.5px, 1.95dvh, 16.5px); line-height: 1.55; }
+
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.card { aspect-ratio: 418 / 251; padding: 17% 9% 0; color: var(--pen); rotate: var(--r, -1.2deg); }
+.card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--img) center / 100% 100%; transform: var(--flip, none); }
+.card:nth-child(1) { --img: url("board/cards-1.webp"); }
+.card:nth-child(2) { --img: url("board/cards-3.webp"); --r: 1.4deg; }
+.card:nth-child(3) { --img: url("board/cards-1.webp"); --r: -.5deg; --flip: scaleX(-1); }
+.card:nth-child(4) { --img: url("board/cards-3.webp"); --r: 1.8deg; --flip: scaleY(-1); }
+/* the advisor gets a square yellow sticky note that fits its own cell */
+.card.adv { --img: url("board/sticky-2.webp"); --r: -2.4deg; aspect-ratio: 1; width: 84%; justify-self: center; align-self: start; padding: 20% 11% 0; color: #2A2A6E; }
+.card.adv small { color: #6B5A12; }
+.card { isolation: isolate; }
+.card small { display: block; font: 700 10px/1.3 var(--font-type); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); }
+.card b { display: block; margin-top: 2px; font: 700 clamp(21px, 3dvh, 27px)/1.05 var(--font-hand); }
+.card > .pin { top: -7px; left: calc(50% - 10px); width: 20px; }
+
+/* the BTV story: the clipping a visitor should not miss. A red marker circle goes round the link and is drawn in when the board opens */
+.clip { position: relative; flex: none; display: block; width: clamp(220px, 28dvh, 272px); aspect-ratio: 1016 / 454; padding: 7% 9% 0; text-decoration: none; color: var(--ink);
+  background: url("board/clipping-1.webp") center / 100% 100%; rotate: -2.2deg; font-family: var(--font-serif); transition: rotate .2s, scale .2s; }
+.clip small { display: flex; align-items: center; gap: 6px; font: 700 10.5px/1.3 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--red); border-bottom: 1px solid #23242A99; padding-bottom: 4px; }
+.clip small svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.clip b { display: block; margin-top: 5px; font: 800 clamp(14px, 2dvh, 17px)/1.12 var(--font-serif); text-wrap: balance; }
+.marker { position: relative; display: inline-block; margin-top: 6px; padding: 2px 6px; font: 700 clamp(19px, 2.6dvh, 23px)/1 var(--font-hand); color: var(--red); }
+.marker svg { position: absolute; left: -12px; top: -9px; width: calc(100% + 34px); height: calc(100% + 17px); overflow: visible; fill: none; stroke: #C42A2A; stroke-width: 2.6; stroke-linecap: round; opacity: .85;
+  stroke-dasharray: 560; stroke-dashoffset: 560; animation: marker-draw .9s .5s ease-out forwards; }
+@keyframes marker-draw { to { stroke-dashoffset: 0; } }
+.clip:hover { rotate: 0deg; scale: 1.04; }
+.clip:hover .marker { text-decoration: underline wavy; text-underline-offset: 3px; }
+.clip > .pin { top: -6px; right: 16%; }
+.sticky { flex: none; display: grid; place-content: center; width: clamp(104px, 15dvh, 140px); aspect-ratio: 1; padding: 10px; text-decoration: none; text-align: center;
+  background: url("board/sticky-1.webp") center / 100% 100%; color: #3A2D00; rotate: 3deg; font: 700 clamp(21px, 3dvh, 27px)/1.05 var(--font-hand); transition: rotate .2s; }
+.sticky > .pin { top: -6px; left: calc(50% - 12px); }
+.sticky:hover { rotate: 0deg; }
+
+.close { position: absolute; z-index: 6; top: 4px; right: 18px; width: 92px; height: 74px; padding: 6px 0 0; border: 0;
+  background: url("board/sticky-3.webp") center / 100% 100%; color: #3A2D00; font: 700 22px/1 var(--font-hand); rotate: 4deg;
+  filter: drop-shadow(2px 5px 4px #0007); transition: rotate .15s; }
+.close:hover { rotate: 0deg; }
+.close .pin { top: -4px; left: calc(50% - 10px); width: 20px; }
+
+/* ---------- enlarged photo ---------- */
+.lightbox { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  padding: 70px max(84px, env(safe-area-inset-right, 0px)) 40px max(84px, env(safe-area-inset-left, 0px)); background: #120c08e0; backdrop-filter: blur(3px); }
+.lightbox figure { position: relative; margin: 0; padding: 12px 12px 8px; background: #FBF9F3; box-shadow: 0 24px 50px -16px #000; max-width: 100%; rotate: -.5deg; }
+.lightbox figure::before, .lightbox figure::after { content: ""; position: absolute; top: -14px; width: 120px; height: 36px; background: url("board/tape-1.webp") center / 100% 100%; }
+.lightbox figure::before { left: -30px; rotate: -28deg; } .lightbox figure::after { right: -30px; rotate: 26deg; background-image: url("board/tape-2.webp"); }
+.lightbox img { display: block; max-width: 100%; max-height: calc(100dvh - 190px); object-fit: contain; }
+.lightbox figcaption { padding-top: 6px; font: 700 25px/1.1 var(--font-hand); color: var(--ink); }
+.lightbox figcaption small { margin-right: 10px; color: var(--red); font-size: 20px; }
+.lb-x { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); width: 92px; height: 74px; border: 0;
+  background: url("board/sticky-3.webp") center / 100% 100%; color: #3A2D00; font: 700 22px/1 var(--font-hand); rotate: 3deg; }
+.lb-turn { position: fixed; top: 50%; translate: 0 -50%; width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid #FBF7EC; background: var(--pen); color: #FBF7EC; font-size: 22px; }
+.lb-prev { left: max(16px, env(safe-area-inset-left, 0px)); background: #FBF7EC; color: var(--pen); }
+.lb-next { right: max(16px, env(safe-area-inset-right, 0px)); }
+
+@media (max-width: 600px) {
+  .board { padding: 16px; height: min(840px, 88dvh); }
+  .split { min-height: 0; }
+  .wood.t, .wood.b { height: 18px; } .wood.l, .wood.r { width: 18px; } .light { inset: 16px; }
+  .split { padding: 22px 14px 28px; }
+  .notice h2 { font-size: 17px; padding-right: 0; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stamp { position: relative; right: auto; top: auto; display: inline-block; margin-top: 10px; font-size: 18px; }
+  .close { width: 78px; height: 62px; font-size: 19px; right: 10px; }
+  .lightbox { padding: 70px 12px 96px; }
+  .lb-turn { top: auto; bottom: 22px; translate: none; }
+  .lb-prev { left: calc(50% - 66px); } .lb-next { right: calc(50% - 66px); }
+}
+@media (prefers-reduced-motion: reduce) { .print, .thumbs button, .clip, .sticky, .close, .badge { transition: none; } .marker svg { animation: none; stroke-dashoffset: 0; } }
+</style>
+
+<main class="page">
+  <header>
+    <span class="eyebrow">Study · Award viewer · Notice board</span>
+    <h1>Notice board award</h1>
+    <p>The window that opens from the 1st Place award card, built from photographs of a real cork board, pins, tape and paper. Only the words are code. Click the photo to see it big; arrow keys change photos.</p>
+  </header>
+  <section class="stage">
+    <div class="board" id="board" role="dialog" aria-labelledby="vt">
+      <i class="wood t"></i><i class="wood b"></i><i class="wood l"></i><i class="wood r"></i>
+      <i class="light" aria-hidden="true"></i>
+      <button type="button" class="close" id="close" aria-label="Close"><img class="pin" src="board/pins-6.webp" alt="">close ✕</button>
+      <div class="cork">
+        <div class="split">
+          <div class="media">
+            <div class="print paper" id="print">
+              <div class="hole"><button type="button" class="zoom" id="zoom"><img id="shot" alt=""></button></div>
+              <img class="frame" src="board/print-1.webp" alt="">
+              <img class="pin" src="board/pins-1.webp" alt="">
+              <span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span>
+            </div>
+            <p class="tape-cap" aria-live="polite"><small id="count"></small><span id="cap"></span></p>
+            <div class="thumbs" id="thumbs"></div>
+            <div class="actions">
+              <a class="clip paper" id="press" target="_blank" rel="noreferrer">
+                <img class="pin" src="board/pins-3.webp" alt="">
+                <small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="13" rx="2"/><path d="M8 2.5l4 4 4-4"/></svg>BTV News · on TV</small>
+                <b id="press-title"></b>
+                <span class="marker">Read the full story ↗
+                  <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><path d="M14 30 C 10 12, 60 5, 110 7 C 160 9, 194 16, 190 30 C 186 44, 120 47, 70 45 C 30 43, 6 38, 12 24 C 16 15, 40 10, 60 9"/></svg>
+                </span>
+              </a>
+              <a class="sticky paper" href="#see-project" id="see"><img class="pin" src="board/pins-2.webp" alt="">See the project ↓</a>
+            </div>
+          </div>
+
+          <div class="notes">
+            <article class="notice paper">
+              <img class="pin" src="board/pins-5.webp" alt="">
+              <h2 id="vt">សេចក្តីជូនដំណឹង</h2>
+              <p class="en">Announcement</p>
+              <span class="stamp" id="place"></span>
+              <p class="event" id="event"></p>
+              <p class="org" id="org"></p>
+              <p class="detail" id="detail"></p>
+            </article>
+            <ul class="cards" id="cards" aria-label="Team and advisor"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="reopen" id="reopen" hidden>open the award →</button>
+  </section>
+</main>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged photo">
+  <figure><img id="lb-img" alt=""><figcaption><small id="lb-count"></small><span id="lb-cap"></span></figcaption></figure>
+  <button type="button" class="lb-turn lb-prev" id="lb-prev" aria-label="Previous photo">←</button>
+  <button type="button" class="lb-turn lb-next" id="lb-next" aria-label="Next photo">→</button>
+  <button type="button" class="lb-x" id="lb-x">close ✕</button>
+</div>
+
+<script>
+const A = {
+  title: "1st Place",
+  event: "AI Expert System & Innovation 2026",
+  org: "Norton University · Department of Computer Studies",
+  date: "September 26, 2026",
+  detail: "Our team of four won first place with the Diabetes Expert System, a bilingual decision-support system that explains every diagnosis it gives. Ten student teams presented AI projects, and five made it to the final round.",
+  team: ["Sao Kuntisa", "Sary Danish", "Chan Chungchhay", "Chheng Vichea"],
+  advisor: "Prof. Sek Socheat",
+  photos: [
+    ["awards/ai-expert-2026-award.jpg", "Receiving the award", false],
+    ["awards/ai-expert-2026-pitch.jpg", "Presenting to the judges", false],
+    ["awards/ai-expert-2026-certificate-scan.jpg", "Certificate of Achievement", true],
+  ],
+  press: ["BTV News", "https://www.btv.com.kh/article/116019"],
+};
+const $ = (id) => document.getElementById(id);
+const pins = ["pins-1", "pins-2", "pins-4", "pins-5", "pins-3"];
+$("place").textContent = A.title;
+$("event").textContent = A.event;
+$("org").textContent = `${A.org} · ${A.date}`;
+$("detail").textContent = A.detail;
+$("cards").innerHTML =
+  A.team.map((t, i) => `<li class="card paper"><img class="pin" src="board/${pins[i % pins.length]}.webp" alt=""><small>Team · ${i + 1}</small><b>${t}</b></li>`).join("") +
+  `<li class="card paper adv"><img class="pin" src="board/pins-4.webp" alt=""><small>Advisor</small><b>${A.advisor}</b></li>`;
+$("press").href = A.press[1];
+$("press-title").textContent = A.event;
+
+let slide = 0;
+const thumbs = A.photos.map(([src, cap], i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", "Show " + cap);
+  b.innerHTML = `<span class="hole"><img src="${src}" alt=""></span><img class="frame" src="board/print-1.webp" alt=""><img class="pin" src="board/${["pins-2", "pins-4", "pins-5"][i]}.webp" alt="">`;
+  b.onclick = () => show(i);
+  $("thumbs").append(b);
+  return b;
+});
+function show(i) {
+  const n = A.photos.length;
+  slide = (i + n) % n;
+  const [src, cap, portrait] = A.photos[slide];
+  $("shot").src = src;
+  $("shot").alt = cap;
+  $("shot").classList.toggle("portrait", portrait);
+  $("zoom").setAttribute("aria-label", "Enlarge: " + cap);
+  $("cap").textContent = cap;
+  $("count").textContent = `${slide + 1} of ${n}`;
+  $("print").classList.toggle("tilt", slide % 2 === 1);
+  thumbs.forEach((b, j) => b.setAttribute("aria-current", j === slide));
+  if (!$("lightbox").hidden) fill();
+}
+function fill() {
+  const [src, cap] = A.photos[slide];
+  $("lb-img").src = src;
+  $("lb-img").alt = cap;
+  $("lb-cap").textContent = cap;
+  $("lb-count").textContent = `${slide + 1} of ${A.photos.length}`;
+}
+const lb = $("lightbox");
+$("zoom").onclick = () => { lb.hidden = false; fill(); $("lb-x").focus(); };
+const closeLb = () => { lb.hidden = true; $("zoom").focus(); };
+$("lb-x").onclick = closeLb;
+$("lb-prev").onclick = () => show(slide - 1);
+$("lb-next").onclick = () => show(slide + 1);
+lb.onclick = (e) => { if (e.target === lb) closeLb(); };
+$("see").onclick = (e) => { e.preventDefault(); $("see").textContent = "On the real site this scrolls to the project ↓"; };
+$("close").onclick = () => { $("board").hidden = true; $("reopen").hidden = false; $("reopen").focus(); };
+$("reopen").onclick = () => { $("board").hidden = false; $("reopen").hidden = true; };
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !lb.hidden) closeLb();
+  if (e.key === "ArrowLeft") show(slide - 1);
+  if (e.key === "ArrowRight") show(slide + 1);
+});
+show(0);
+</script>

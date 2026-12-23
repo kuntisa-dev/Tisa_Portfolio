@@ -1,0 +1,860 @@
+<title>Project Viewer Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Kantumruy+Pro:wght@500;700&family=Koulen&family=Moul&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,800;1,6..72,400&family=Oswald:wght@500;700&family=Space+Grotesk:wght@400;500;700&family=Ultra&family=UnifrakturMaguntia&display=swap">
+<style>
+/* Layout: a header with the design switch, then one stage holding the viewer. The page follows the theme;
+   each viewer design is a fixed printed material, so its own colours stay the same in both themes. */
+:root {
+  --bg: #FFF6E5;
+  --fg: #111111;
+  --muted: #4A4540;
+  --dots: #11111118;
+  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-type: "Courier Prime", "Courier New", monospace;
+  --font-poster: "Ultra", "Archivo Black", Georgia, serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+  --font-cond: "Oswald", "Arial Narrow", sans-serif;
+  --font-khmer: "Kantumruy Pro", "Space Grotesk", system-ui, sans-serif;
+  --font-moul: "Moul", "Kantumruy Pro", serif;
+  --font-koulen: "Koulen", "Kantumruy Pro", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #141414; --fg: #FFF6E5; --muted: #BDB5A8; --dots: #FFF6E512; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #141414; --fg: #FFF6E5; --muted: #BDB5A8; --dots: #FFF6E512; color-scheme: dark; }
+
+body {
+  background: radial-gradient(var(--dots) 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding-block: 36px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 20px;
+}
+header { display: grid; gap: 6px; max-width: 64ch; }
+.eyebrow { font: 700 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.switch { display: flex; flex-wrap: wrap; gap: 8px; }
+.switch button {
+  display: grid; gap: 2px; text-align: left;
+  font: 700 13px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 9px 12px; border: 2px solid var(--fg); background: transparent; color: var(--fg); cursor: pointer;
+}
+.switch button small { font: 500 11px/1.2 var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--muted); }
+.switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.switch button[aria-pressed="true"] small { color: var(--bg); opacity: .75; }
+.note { margin: 0; font-size: 15px; color: var(--muted); max-width: 70ch; min-height: 1.55em; }
+
+.stage { padding: clamp(10px, 3vw, 36px); background: #6E6A63; display: grid; min-width: 0; }
+.reopen {
+  justify-self: center; margin: 60px 0;
+  font: 700 14px/1 var(--font-mono); text-transform: uppercase; padding: 14px 18px;
+  border: 3px solid #111; background: #FFD23F; color: #111; cursor: pointer; box-shadow: 4px 4px 0 #111;
+}
+
+/* ---------- shared skeleton ---------- */
+.vw { position: relative; display: flex; flex-direction: column; max-height: min(880px, 92dvh); min-width: 0; }
+.split { display: grid; min-height: 0; flex: 1; overflow-y: auto; }
+@media (min-width: 840px) { .split { grid-template-columns: 1.1fr 1fr; overflow: hidden; } .copy { overflow-y: auto; } }
+.media { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 20px; min-width: 0; position: relative; }
+.copy { padding: clamp(20px, 3vw, 30px); min-width: 0; position: relative; }
+.copy p, .copy h3, .copy h4 { margin: 0; }
+.copy ul, .copy ol { list-style: none; padding: 0; margin: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.row > * { min-width: 0; }
+.ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.grow { flex: 1; min-width: 0; }
+.frame { position: relative; aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; }
+.frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ctrl { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.vw button { cursor: pointer; font: inherit; color: inherit; }
+.dots button { padding: 0; border: 0; }
+.km { font-family: var(--font-khmer); text-transform: none; letter-spacing: 0; }
+.stack { display: flex; flex-wrap: wrap; gap: 8px; }
+.vw button:focus-visible { outline: 3px solid #4D7CFE; outline-offset: 2px; }
+.bar, .foot { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.foot { justify-content: space-between; }
+.foot p { margin: 0; }
+@media (max-width: 560px) { .hide-sm { display: none !important; } }
+
+/* ================= 1. current: neobrutal window ================= */
+.v-current .vw { --ink: #111; --paper: #FFF6E5; --yellow: #FFD23F; --pink: #FF6B9D; --blue: #4D7CFE; border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+.v-current .lab { font: 700 13px/16px var(--font-mono); text-transform: uppercase; }
+.v-current .bar { border-bottom: 3px solid var(--ink); }
+.v-current .lights { display: flex; gap: 6px; }
+.v-current .lights i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+.v-current .lights i:nth-child(1) { background: var(--pink); }
+.v-current .lights i:nth-child(2) { background: var(--yellow); }
+.v-current .lights i:nth-child(3) { background: var(--blue); }
+.v-current .chip { background: var(--ink); color: var(--paper); padding: 4px 8px; }
+.v-current .x { width: 32px; height: 32px; display: grid; place-items: center; border: 2px solid var(--ink); background: none; }
+.v-current .x:hover { background: var(--yellow); }
+.v-current .media { background: #141414; color: #FFF6E5; }
+@media (min-width: 840px) { .v-current .media { border-right: 3px solid var(--ink); } }
+.v-current .count { border: 2px solid #FFF6E566; padding: 4px 8px; }
+.v-current .cap { color: #FFF6E5cc; }
+.v-current .frame { border: 2px solid #FFF6E54d; background: #000; }
+.v-current .prev { border: 2px solid #FFF6E5; background: none; padding: 6px 12px; }
+.v-current .next { border: 2px solid var(--ink); background: var(--yellow); color: var(--ink); padding: 6px 12px; }
+.v-current .dots button { height: 10px; width: 10px; border-radius: 99px; background: #FFF6E566; transition: width .2s; }
+.v-current .dots button[aria-current="true"] { width: 24px; background: var(--yellow); }
+.v-current .year { display: inline-block; border: 2px solid var(--ink); background: var(--yellow); padding: 4px 8px; box-shadow: 3px 3px 0 var(--ink); }
+.v-current .title { margin-top: 16px; font: 30px/34px var(--font-display); text-transform: uppercase; }
+.v-current .cats { margin-top: 4px; color: #4A4540; }
+.v-current .summary { margin-top: 20px; border-left: 4px solid var(--pink); background: var(--paper); padding: 12px 16px; line-height: 25px; }
+.v-current h4 { margin-top: 24px; }
+.v-current h4 + p { margin-top: 8px; }
+.v-current .h-prob { color: color-mix(in srgb, var(--pink) 72%, var(--ink)); }
+.v-current .h-built { color: color-mix(in srgb, var(--blue) 75%, var(--ink)); }
+.v-current .feats { margin-top: 12px; display: grid; gap: 8px; }
+.v-current .feats li { display: flex; gap: 12px; }
+.v-current .feats li::before { content: "→"; font-family: var(--font-display); color: var(--pink); }
+.v-current .stack { margin-top: 12px; }
+.v-current .stack li { border: 2px solid var(--ink); padding: 4px 8px; font-size: 12px; }
+.v-current .foot { border-top: 3px solid var(--ink); }
+.v-current .foot p { color: #4A4540; }
+.v-current .close { font: 700 14px/1 var(--font-sans); border: 3px solid var(--ink); background: var(--pink); padding: 8px 16px; box-shadow: 4px 4px 0 var(--ink); }
+
+/* ================= 2. archive: project file ================= */
+.v-archive .vw {
+  --paper: #ECE0C3; --paper-2: #F4ECD8; --ink: #1F2A44; --red: #A3283A; --teal: #3E7F78; --gold: #C9962E; --muted: #5A5546;
+  color: var(--ink);
+  background: url("news-paper.webp") center / 900px auto, var(--paper);
+  background-blend-mode: multiply;
+  border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -7px;
+  box-shadow: 0 22px 50px -18px #000c, 8px 8px 0 #1F2A44d9;
+}
+.v-archive .lab { font: 700 12px/16px var(--font-type); text-transform: uppercase; letter-spacing: 0.12em; }
+.v-archive .bar { padding: 16px 20px 12px; border-bottom: 2px solid var(--ink); position: relative; }
+.v-archive .bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 8px;
+  background: repeating-linear-gradient(90deg, #A3283A 0 8px, transparent 8px 16px), repeating-linear-gradient(0deg, #A3283A99 0 4px, #F4ECD8 4px 8px);
+  border-bottom: 2px solid var(--ink);
+}
+.v-archive .fileno { border: 1.5px solid var(--ink); padding: 4px 7px; font-size: 11px; }
+.v-archive .bar .km { font-size: 13px; font-weight: 700; margin-right: 8px; }
+.v-archive .chip { color: var(--red); border: 2px solid var(--red); padding: 3px 8px; rotate: -3deg; }
+.v-archive .x { width: 32px; height: 32px; display: grid; place-items: center; border: 1.5px solid var(--ink); background: transparent; }
+.v-archive .x:hover { background: var(--ink); color: var(--paper); }
+.v-archive .split { margin-top: 10px; }
+.v-archive .media { color: #F4ECD8; padding: 34px 22px; background: radial-gradient(120% 80% at 50% 40%, #2A3858, #141B2E 75%); }
+.v-archive .media::before, .v-archive .media::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 8px;
+  background: repeating-linear-gradient(90deg, transparent 0 9px, #ECE0C3cc 9px 19px, transparent 19px 28px);
+}
+.v-archive .media::before { top: 10px; }
+.v-archive .media::after { bottom: 10px; }
+@media (min-width: 840px) { .v-archive .media { border-right: 2px solid var(--ink); } }
+.v-archive .count { color: var(--gold); }
+.v-archive .cap { font: italic 400 14px/1.3 var(--font-type); color: #F4ECD8cc; }
+.v-archive .mat { position: relative; padding: 12px 12px 34px; background: var(--paper-2); box-shadow: 0 10px 24px -8px #000d; rotate: -0.6deg; }
+.v-archive .mat .frame { background: #141B2E; }
+.v-archive .corner { position: absolute; width: 22px; height: 22px; background: var(--ink); z-index: 1; top: 4px; }
+.v-archive .corner.l { left: 4px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.v-archive .corner.r { right: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.v-archive .mat-cap { position: absolute; left: 14px; right: 14px; bottom: 8px; display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+.v-archive .prev, .v-archive .next { padding: 9px 14px; border: 1.5px solid #ECE0C3; background: transparent; color: #ECE0C3; }
+.v-archive .next { background: var(--gold); border-color: var(--gold); color: #141B2E; }
+.v-archive .dots button { width: 12px; height: 9px; background: #ECE0C355; border-radius: 1px; }
+.v-archive .dots button[aria-current="true"] { background: var(--gold); }
+.v-archive .stamp {
+  position: absolute; top: 18px; right: 22px; width: 92px; height: 92px; border-radius: 50%;
+  border: 3px solid var(--red); outline: 1.5px solid var(--red); outline-offset: -9px;
+  display: grid; place-content: center; text-align: center; color: var(--red); rotate: 12deg; opacity: .85;
+}
+.v-archive .stamp b { font: 26px/1 var(--font-poster); }
+.v-archive .stamp small { font: 700 9px/1.2 var(--font-type); letter-spacing: .14em; }
+.v-archive .stamp .km { font-size: 11px; font-weight: 700; }
+.v-archive .kicker { color: var(--red); }
+.v-archive .title { margin-top: 6px; padding-right: 100px; font: 34px/1.02 var(--font-poster); text-transform: uppercase; text-wrap: balance; }
+.v-archive .title-km { display: block; margin-top: 6px; font: 700 15px/1.3 var(--font-khmer); color: var(--muted); }
+.v-archive .cats { margin-top: 10px; color: var(--muted); }
+.v-archive .summary {
+  margin-top: 22px; padding: 6px 14px 8px 46px; line-height: 28px;
+  background: linear-gradient(90deg, transparent 32px, #A3283A88 32px 33.5px, transparent 33.5px), repeating-linear-gradient(#0000 0 27px, #3E7F7855 27px 28px), var(--paper-2);
+}
+.v-archive h4 { display: flex; align-items: baseline; gap: 10px; margin-top: 26px; padding-bottom: 6px; border-bottom: 1px dashed #1F2A4466; }
+.v-archive h4 .km { font-size: 13px; font-weight: 700; color: var(--muted); }
+.v-archive h4 + p { margin-top: 8px; }
+.v-archive .h-prob { color: var(--red); }
+.v-archive .h-built { color: var(--teal); }
+.v-archive .feats { margin-top: 12px; display: grid; gap: 8px; counter-reset: f; }
+.v-archive .feats li { display: flex; gap: 12px; counter-increment: f; }
+.v-archive .feats li::before { content: counter(f, decimal-leading-zero); font: 700 13px/24px var(--font-type); color: var(--red); }
+.v-archive .stack { margin-top: 12px; }
+.v-archive .stack li { padding: 6px 9px; border: 1.5px dashed var(--ink); background: #F4ECD899; }
+.v-archive .foot { border-top: 2px solid var(--ink); padding: 12px 20px 16px; }
+.v-archive .foot p { color: var(--muted); }
+.v-archive .close { border: 2px solid var(--red); background: var(--red); color: var(--paper); padding: 10px 16px; }
+
+/* ================= 3. newspaper feature page ================= */
+.v-news .vw {
+  --paper: #EFE6D2; --ink: #1B1813; --muted: #5C5446; --red: #9E2A2B;
+  color: var(--ink);
+  background: url("news-paper.webp") center / 1000px auto, var(--paper);
+  background-blend-mode: multiply;
+  box-shadow: 0 30px 60px -20px #000d, 0 2px 0 #0002;
+  font-family: var(--font-serif);
+}
+.v-news .vw::after { /* fold crease */
+  content: ""; position: absolute; inset: 0 auto 0 50%; width: 30px; translate: -50% 0; pointer-events: none;
+  background: linear-gradient(90deg, #0000, #0000000d 45%, #ffffff22 55%, #0000);
+}
+.v-news .lab { font: 600 11px/1.3 var(--font-serif); text-transform: uppercase; letter-spacing: 0.14em; }
+.v-news .mast { padding: 14px 24px 0; text-align: center; }
+.v-news .mast-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0; color: var(--muted); }
+.v-news .mast-top .km { font-size: 12px; font-weight: 700; }
+.v-news .fold { background: none; border: 1px solid var(--ink); padding: 5px 9px; }
+.v-news .fold:hover { background: var(--ink); color: var(--paper); }
+.v-news .mast-name { margin: 2px 0 0; font: 400 clamp(34px, 5.4vw, 58px)/1 "UnifrakturMaguntia", var(--font-serif); }
+.v-news .mast-line {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 0; padding: 5px 0;
+  border-top: 3px double var(--ink); border-bottom: 3px double var(--ink);
+}
+.v-news .headline { padding: 14px 24px 4px; text-align: center; }
+.v-news .headline h3 { margin: 0; font: 800 clamp(34px, 6vw, 64px)/0.95 var(--font-serif); text-transform: uppercase; letter-spacing: -0.01em; text-wrap: balance; }
+.v-news .headline p { margin: 8px auto 0; max-width: 62ch; font: italic 400 18px/1.4 var(--font-serif); color: #3B352B; text-wrap: balance; }
+.v-news .split { border-top: 1px solid var(--ink); margin: 10px 24px 0; }
+.v-news .media { padding: 16px 20px 16px 0; }
+@media (min-width: 840px) { .v-news .media { border-right: 1px solid var(--ink); } }
+.v-news .frame { background: #2a2722; border: 1px solid var(--ink); }
+.v-news .frame img { filter: grayscale(1) sepia(.35) contrast(1.15) brightness(.95); transition: filter .35s; }
+.v-news .frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; transition: opacity .35s;
+  background: radial-gradient(#0005 0.9px, transparent 1.3px) 0 0 / 3.5px 3.5px;
+}
+.v-news .frame:hover img, .v-news .frame:focus-within img { filter: none; }
+.v-news .frame:hover::after { opacity: 0; }
+.v-news .figcap { margin: 0; font: italic 400 14px/1.35 var(--font-serif); color: #3B352B; }
+.v-news .figcap b { font-style: normal; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 11px; margin-right: 6px; }
+.v-news .prev, .v-news .next { background: none; border: 0; border-bottom: 1px solid var(--ink); padding: 4px 2px; }
+.v-news .prev:hover, .v-news .next:hover { color: var(--red); border-color: var(--red); }
+.v-news .dots button { width: 8px; height: 8px; border: 1px solid var(--ink); background: none; rotate: 45deg; }
+.v-news .dots button[aria-current="true"] { background: var(--ink); }
+.v-news .copy { padding: 16px 0 16px 22px; font-size: 15.5px; line-height: 1.5; }
+@media (max-width: 839px) { .v-news .copy { padding: 16px 0; border-top: 1px solid var(--ink); } }
+.v-news .cols { columns: 2 220px; column-gap: 22px; column-rule: 1px solid #1B181355; }
+.v-news .cols h4 { break-after: avoid; font: 800 13px/1.2 var(--font-serif); text-transform: uppercase; letter-spacing: .12em; margin: 0 0 4px; }
+.v-news .cols h4:not(:first-child) { margin-top: 14px; }
+.v-news .cols p { text-align: justify; hyphens: auto; }
+.v-news .drop::first-letter { float: left; font: 800 52px/0.8 var(--font-serif); margin: 6px 6px 0 0; color: var(--red); }
+.v-news .feats { display: grid; gap: 6px; }
+.v-news .feats li { display: flex; gap: 8px; break-inside: avoid; }
+.v-news .feats li::before { content: "■"; font-size: 8px; line-height: 22px; color: var(--red); }
+.v-news .classified { margin-top: 16px; border: 2px solid var(--ink); padding: 10px 12px; text-align: center; break-inside: avoid; }
+.v-news .classified .lab { display: block; border-bottom: 1px solid var(--ink); padding-bottom: 4px; margin-bottom: 6px; }
+.v-news .classified p { font: 600 15px/1.4 var(--font-serif); text-align: center; }
+.v-news .foot { padding: 10px 24px 14px; border-top: 3px double var(--ink); margin-top: 8px; color: var(--muted); }
+.v-news .close { background: var(--ink); color: var(--paper); border: 0; padding: 9px 14px; }
+.v-news .close:hover { background: var(--red); }
+
+/* ================= 4. cinema poster ================= */
+.v-cine .vw {
+  --cream: #F6E7C8; --gold: #F2B43A; --red: #C7361E; --deep: #1A0C08;
+  color: var(--cream); background: var(--deep); box-shadow: 0 30px 60px -20px #000;
+  border: 6px solid #2A1510; outline: 2px solid var(--gold); outline-offset: -10px;
+}
+.v-cine .lab { font: 500 13px/1.2 var(--font-cond); text-transform: uppercase; letter-spacing: 0.18em; }
+.v-cine .bar { justify-content: center; padding: 16px 20px 10px; color: var(--gold); position: relative; }
+.v-cine .bar .km { font: 400 15px/1 var(--font-koulen); letter-spacing: .04em; }
+.v-cine .x { position: absolute; right: 16px; top: 12px; width: 32px; height: 32px; border: 1.5px solid var(--gold); background: none; color: var(--gold); }
+.v-cine .x:hover { background: var(--gold); color: var(--deep); }
+.v-cine .bulbs { height: 10px; margin: 0 20px; background: radial-gradient(circle, #FFE7A3 2.5px, #F2B43A55 3.5px, transparent 5px) 0 50% / 18px 10px repeat-x; filter: drop-shadow(0 0 4px #F2B43A); }
+.v-cine .media {
+  background:
+    repeating-linear-gradient(90deg, #6E1410 0 10px, #8E1D16 10px 16px, #5A0F0C 16px 22px) left / 34px 100% no-repeat,
+    repeating-linear-gradient(90deg, #6E1410 0 10px, #8E1D16 10px 16px, #5A0F0C 16px 22px) right / 34px 100% no-repeat,
+    radial-gradient(70% 60% at 50% 45%, #2C1A14, #0E0705);
+  padding: 28px 52px;
+}
+.v-cine .screen { padding: 10px; background: #0b0604; box-shadow: 0 0 0 2px #3A221A, 0 0 70px #F6E7C833; }
+.v-cine .frame { background: #000; }
+.v-cine .frame::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18; mix-blend-mode: screen;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .5s steps(3) infinite;
+}
+@keyframes grain { 0% { background-position: 0 0; } 33% { background-position: -40px 25px; } 66% { background-position: 30px -50px; } }
+.v-cine .frame.flick img { animation: flick .55s ease-out; }
+@keyframes flick {
+  0% { opacity: 0; filter: brightness(3) contrast(.5) sepia(1); }
+  25% { opacity: 1; filter: brightness(1.8) sepia(.6); }
+  45% { opacity: .55; }
+  70% { opacity: 1; filter: brightness(1.15); }
+  100% { filter: none; }
+}
+.v-cine .reel { margin: 0; text-align: center; color: #F6E7C8b3; font: italic 400 15px/1.3 var(--font-serif); }
+.v-cine .reel b { font: 500 12px/1 var(--font-cond); letter-spacing: .18em; text-transform: uppercase; font-style: normal; color: var(--gold); margin-right: 8px; }
+.v-cine .prev, .v-cine .next { padding: 8px 14px; border: 1.5px solid var(--gold); background: none; color: var(--gold); }
+.v-cine .next { background: var(--gold); color: var(--deep); }
+.v-cine .dots button { width: 9px; height: 9px; border-radius: 50%; background: #F6E7C833; }
+.v-cine .dots button[aria-current="true"] { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.v-cine .copy {
+  text-align: center;
+  background: url("news-paper.webp") center / 900px auto, linear-gradient(170deg, #9C2A17, #5E140D 55%, #2A0B07);
+  background-blend-mode: soft-light, normal;
+}
+.v-cine .presents { font: 500 13px/1 var(--font-cond); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.v-cine .ptitle { margin-top: 10px; font: 46px/0.95 var(--font-poster); text-transform: uppercase; color: var(--gold); text-shadow: 3px 3px 0 var(--deep), 6px 6px 0 #00000055; text-wrap: balance; }
+.v-cine .ptitle-km { margin-top: 10px; font: 400 22px/1.5 var(--font-moul); color: var(--cream); }
+.v-cine .tagline { margin: 14px auto 0; max-width: 40ch; font: italic 400 17px/1.45 var(--font-serif); color: var(--cream); }
+.v-cine .billing { margin-top: 20px; text-align: left; display: grid; gap: 14px; padding: 16px; border-top: 1px solid #F2B43A88; border-bottom: 1px solid #F2B43A88; }
+.v-cine .billing h4 { font: 700 13px/1 var(--font-cond); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.v-cine .billing p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #F6E7C8e6; }
+.v-cine .feats { margin-top: 8px; display: grid; gap: 6px; counter-reset: s; }
+.v-cine .feats li { display: flex; gap: 10px; font-size: 15px; line-height: 1.45; counter-increment: s; color: #F6E7C8e6; }
+.v-cine .feats li::before { content: "Sc." counter(s); flex: none; width: 34px; font: 500 12px/22px var(--font-cond); letter-spacing: .06em; color: var(--gold); }
+.v-cine .credits { margin-top: 18px; font: 500 13px/1.5 var(--font-cond); text-transform: uppercase; letter-spacing: .12em; color: #F6E7C8cc; }
+.v-cine .credits b { display: block; font: 700 19px/1.25 var(--font-cond); letter-spacing: .06em; color: var(--cream); }
+.v-cine .rating { display: inline-block; margin-top: 14px; border: 1.5px solid var(--cream); padding: 4px 10px; font: 500 12px/1 var(--font-cond); letter-spacing: .18em; text-transform: uppercase; }
+.v-cine .foot { color: #F6E7C899; border-top: 1px solid #F2B43A55; padding: 12px 20px; }
+.v-cine .close { background: var(--red); color: var(--cream); border: 0; padding: 9px 16px; }
+
+/* ================= 5. train ticket ================= */
+.v-rail .vw {
+  --card: #ECE0C3; --card-2: #F4ECD8; --ink: #1F2A44; --red: #A3283A; --teal: #3E7F78; --muted: #5A5546;
+  color: var(--ink); background: var(--card); box-shadow: 0 30px 60px -22px #000c;
+  border-radius: 10px; overflow: hidden;
+}
+.v-rail .lab { font: 700 11px/1.3 var(--font-type); text-transform: uppercase; letter-spacing: 0.14em; }
+.v-rail .bar {
+  color: var(--card-2); padding: 12px 18px;
+  background:
+    repeating-radial-gradient(circle at 0 120%, #ffffff10 0 2px, transparent 2px 7px),
+    repeating-radial-gradient(circle at 100% 120%, #ffffff10 0 2px, transparent 2px 7px),
+    var(--teal);
+}
+.v-rail .bar .km { font-weight: 700; font-size: 13px; }
+.v-rail .x { width: 30px; height: 30px; border: 1.5px solid var(--card-2); background: none; }
+.v-rail .x:hover { background: var(--card-2); color: var(--teal); }
+.v-rail .media { background: linear-gradient(#3F5A4C, #2C4236); padding: 26px; }
+.v-rail .window {
+  position: relative; padding: 14px; border-radius: 26px;
+  background: linear-gradient(#8A6A44, #6B4E2E); box-shadow: inset 0 0 0 3px #4A3420, 0 10px 22px -10px #000c;
+}
+.v-rail .window::before { /* rivets */
+  content: ""; position: absolute; inset: 5px; border-radius: 22px; pointer-events: none;
+  background: radial-gradient(circle, #D8C08A 2px, transparent 2.6px) 0 0 / 22px 22px;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 5px no-repeat, linear-gradient(#000 0 0) bottom / 100% 5px no-repeat;
+          mask: linear-gradient(#000 0 0) top / 100% 5px no-repeat, linear-gradient(#000 0 0) bottom / 100% 5px no-repeat;
+}
+.v-rail .frame { border-radius: 16px; background: #182219; box-shadow: inset 0 0 0 3px #3A2A18; }
+.v-rail .frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #ffffff22, transparent 30% 70%, #ffffff10); }
+.v-rail .shade { position: absolute; left: 14px; right: 14px; top: 14px; height: 16px; border-radius: 16px 16px 0 0; background: repeating-linear-gradient(#C9B48A 0 3px, #B39C70 3px 5px); box-shadow: 0 2px 4px #0006; }
+.v-rail .media .row { color: #F4ECD8; }
+.v-rail .count { background: var(--card-2); color: var(--ink); padding: 4px 8px; border-radius: 3px; }
+.v-rail .cap { font: italic 400 14px/1.3 var(--font-type); color: #F4ECD8d9; }
+.v-rail .prev, .v-rail .next { border: 1.5px solid #F4ECD8; background: none; color: #F4ECD8; padding: 8px 12px; border-radius: 4px; }
+.v-rail .next { background: var(--card-2); color: var(--ink); }
+.v-rail .dots { gap: 0; align-items: center; }
+.v-rail .dots button { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #F4ECD8; background: #2C4236; margin: 0 6px; position: relative; }
+.v-rail .dots button + button::before { content: ""; position: absolute; right: 100%; top: 2px; width: 12px; height: 2px; background: #F4ECD888; }
+.v-rail .dots button[aria-current="true"] { background: var(--red); border-color: var(--card-2); }
+.v-rail .copy { background: var(--card); }
+@media (min-width: 840px) { .v-rail .copy { border-left: 2px dashed var(--ink); } }
+.v-rail .copy::before { /* punched hole */
+  content: ""; position: absolute; top: 18px; right: 18px; width: 18px; height: 18px; border-radius: 50%;
+  background: #6E6A63; box-shadow: inset 0 2px 3px #0008;
+}
+.v-rail .title { font: 34px/1 var(--font-poster); text-transform: uppercase; padding-right: 36px; text-wrap: balance; }
+.v-rail .title-km { margin-top: 4px; font: 700 15px/1.4 var(--font-khmer); color: var(--muted); }
+.v-rail .fields { margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); border: 1.5px solid var(--ink); }
+.v-rail .fields div { padding: 7px 10px; border-right: 1.5px solid var(--ink); display: grid; gap: 2px; }
+.v-rail .fields div:last-child { border-right: 0; }
+.v-rail .fields small { font: 700 9.5px/1.2 var(--font-type); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.v-rail .fields b { font: 700 15px/1.2 var(--font-type); }
+.v-rail .fields b.red { color: var(--red); }
+.v-rail .summary { margin-top: 14px; font-size: 15.5px; line-height: 1.5; }
+.v-rail .route { margin-top: 18px; display: grid; gap: 12px; }
+.v-rail .leg { display: grid; grid-template-columns: 52px 1fr; gap: 10px; }
+.v-rail .leg small { font: 700 11px/1.4 var(--font-type); letter-spacing: .14em; text-transform: uppercase; color: var(--red); padding-top: 2px; }
+.v-rail .leg.to small { color: var(--teal); }
+.v-rail .leg b { display: block; font: 700 13px/1.4 var(--font-type); text-transform: uppercase; letter-spacing: .1em; }
+.v-rail .leg p { font-size: 15px; line-height: 1.5; margin-top: 2px; }
+.v-rail h4 { margin-top: 22px; }
+.v-rail .line { margin-top: 10px; position: relative; display: grid; gap: 10px; padding-left: 26px; }
+.v-rail .line::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 4px; background: repeating-linear-gradient(var(--ink) 0 6px, var(--card-2) 6px 10px); border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); }
+.v-rail .line li { position: relative; font-size: 15px; line-height: 1.45; }
+.v-rail .line li::before { content: ""; position: absolute; left: -26px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 3px solid var(--red); box-sizing: border-box; translate: 2px 0; }
+.v-rail .cars { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.v-rail .cars li { position: relative; padding: 6px 10px; background: var(--teal); color: var(--card-2); border-radius: 4px 4px 2px 2px; font: 700 12px/1 var(--font-type); }
+.v-rail .cars li + li::before { content: ""; position: absolute; right: 100%; top: 50%; width: 14px; height: 2px; background: var(--ink); }
+.v-rail .foot { border-top: 2px dashed var(--ink); background: var(--card-2); padding: 10px 18px; color: var(--muted); }
+.v-rail .close { border: 1.5px solid var(--ink); background: var(--ink); color: var(--card-2); padding: 9px 14px; border-radius: 4px; }
+.v-rail .close:hover { background: var(--red); border-color: var(--red); }
+
+/* ================= 6. school exercise book ================= */
+.v-note .vw {
+  --cover: #1E4C9A; --page: #FBF7EC; --ink: #23315E; --pen: #1F3FA8; --red: #C8312F; --muted: #6A6656;
+  color: var(--ink); background: var(--cover); padding: 0 12px 12px; border-radius: 6px;
+  box-shadow: 0 30px 60px -22px #000c;
+}
+.v-note .bar { padding: 12px 6px; color: #F2EEDF; }
+.v-note .label-box { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; background: #F2EEDF; color: var(--ink); padding: 6px 12px; border-radius: 4px; border: 2px solid #0E2B63; }
+.v-note .label-box span { font: 700 10px/1.3 var(--font-type); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.v-note .label-box b { font: 700 20px/1 var(--font-hand); color: var(--pen); margin-left: 4px; text-transform: none; letter-spacing: 0; }
+.v-note .label-box .km { font-size: 12px; font-weight: 700; color: var(--ink); }
+.v-note .x { margin-left: auto; background: #FFE36E; color: #3A2D00; border: 0; padding: 8px 12px; font: 700 18px/1 var(--font-hand); rotate: 3deg; box-shadow: 2px 3px 0 #0003; }
+.v-note .split { background: var(--page); border-radius: 3px; position: relative; }
+@media (min-width: 840px) {
+  .v-note .split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 52.4%; width: 34px; translate: -50% 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(90deg, #0000, #00000018 45%, #0000002a 50%, #00000018 55%, #0000); }
+}
+.v-note .media { background: linear-gradient(#5AA3A033 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, #5AA3A033 1px, transparent 1px) 0 0 / 18px 18px; padding: 30px 30px 22px; }
+.v-note .taped { position: relative; padding: 8px; background: #fff; box-shadow: 0 6px 14px -6px #0006; rotate: -1.2deg; }
+.v-note .tape { position: absolute; width: 84px; height: 24px; background: #F3E3A6bb; box-shadow: 0 1px 2px #0002; z-index: 1; }
+.v-note .tape.a { top: -10px; left: -18px; rotate: -32deg; }
+.v-note .tape.b { top: -10px; right: -18px; rotate: 30deg; }
+.v-note .frame { background: #1a2238; }
+.v-note .hand { font: 700 24px/1.1 var(--font-hand); color: var(--pen); }
+.v-note .count { font: 700 20px/1 var(--font-hand); color: var(--red); }
+.v-note .prev, .v-note .next { background: none; border: 0; font: 700 22px/1 var(--font-hand); color: var(--pen); padding: 4px 6px; }
+.v-note .prev:hover, .v-note .next:hover { color: var(--red); }
+.v-note .dots button { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--pen); background: none; }
+.v-note .dots button[aria-current="true"] { background: var(--pen); }
+.v-note .copy {
+  padding: 28px 26px 26px 62px; font-size: 16px; line-height: 30px;
+  background: linear-gradient(90deg, transparent 46px, #C8312F99 46px 48px, transparent 48px), repeating-linear-gradient(#0000 0 29px, #7FA7D555 29px 30px);
+  background-attachment: local;
+}
+.v-note .score {
+  position: absolute; top: 16px; right: 18px; width: 86px; height: 86px; border-radius: 50%;
+  border: 3px solid var(--red); color: var(--red); rotate: -10deg; display: grid; place-content: center; text-align: center;
+  font: 700 30px/0.9 var(--font-hand);
+}
+.v-note .score small { font: 700 13px/1.2 var(--font-khmer); }
+.v-note .title { font: 700 44px/1 var(--font-hand); color: var(--pen); padding-right: 92px; }
+.v-note .title-km { font: 700 15px/30px var(--font-khmer); color: var(--ink); }
+.v-note .summary { margin-top: 0; }
+.v-note h4 { margin-top: 30px; font: 700 26px/30px var(--font-hand); color: var(--red); }
+.v-note h4 span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.v-note h4 .km { font: 700 13px/30px var(--font-khmer); color: var(--muted); text-decoration: none; margin-left: 8px; }
+.v-note .feats { display: grid; }
+.v-note .feats li { position: relative; padding-left: 4px; }
+.v-note .feats li::before { content: "✓"; position: absolute; left: -36px; font: 700 26px/30px var(--font-hand); color: var(--red); rotate: -8deg; }
+.v-note .circled { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.v-note .circled li { font: 700 22px/30px var(--font-hand); color: var(--pen); padding: 0 10px; border: 2px solid #1F3FA8aa; border-radius: 50% 45% 55% 40% / 60% 50% 50% 45%; }
+.v-note .margin-note { margin-top: 30px; font: 700 22px/30px var(--font-hand); color: var(--red); rotate: -2deg; }
+
+/* ================= 7. stamp album ================= */
+.v-album .vw {
+  --album: #1B2420; --album-2: #24302A; --paper: #F4ECD8; --ink: #1F2A44; --red: #A3283A; --green: #2F6B4F; --gold: #C9A54E; --muted: #5A5546;
+  background: var(--album); color: var(--paper); border: 1px solid #000; box-shadow: 0 30px 60px -22px #000;
+}
+.v-album .lab { font: 700 11px/1.3 var(--font-type); text-transform: uppercase; letter-spacing: 0.14em; }
+.v-album .bar { color: var(--gold); border-bottom: 1px solid #C9A54E44; padding: 14px 20px; }
+.v-album .bar .km { font-size: 13px; font-weight: 700; margin: 0 8px; }
+.v-album .x { width: 30px; height: 30px; border: 1px solid var(--gold); background: none; color: var(--gold); }
+.v-album .media { background: repeating-linear-gradient(#0000 0 37px, #ffffff06 37px 38px), var(--album); padding: 24px; gap: 18px; }
+.v-album .perf {
+  --h: 7px;
+  background: radial-gradient(circle at var(--h) var(--h), var(--album) calc(var(--h) * .62), var(--paper) calc(var(--h) * .62 + .5px)) calc(var(--h) * -1) calc(var(--h) * -1) / calc(var(--h) * 2) calc(var(--h) * 2);
+  padding: calc(var(--h) * 1.5);
+  filter: drop-shadow(0 6px 10px #0009);
+}
+.v-album .big { align-self: center; width: min(100%, 520px); rotate: .8deg; }
+.v-album .big .inner { background: var(--paper); padding: 8px; border: 1px solid #C8B994; color: var(--ink); }
+.v-album .big .top, .v-album .big .bottom { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 2px 4px; }
+.v-album .big .top { font: 400 14px/1.4 var(--font-moul); color: var(--red); }
+.v-album .big .top span:last-child { font: 700 11px/1 var(--font-type); letter-spacing: .14em; color: var(--ink); }
+.v-album .big .bottom { font: 700 11px/1 var(--font-type); letter-spacing: .14em; text-transform: uppercase; padding-top: 6px; }
+.v-album .big .bottom b { font: 400 20px/1.3 var(--font-moul); color: var(--red); letter-spacing: 0; }
+.v-album .big .frame { background: var(--ink); border: 3px solid var(--green); }
+.v-album .cap { text-align: center; font: italic 400 14px/1.3 var(--font-type); color: #F4ECD8cc; }
+.v-album .dots { gap: 10px; }
+.v-album .dots button { --h: 3px; width: 54px; padding: 4.5px; background: radial-gradient(circle at 3px 3px, var(--album) 1.9px, var(--paper) 2.4px) -3px -3px / 6px 6px; opacity: .6; transition: opacity .2s, translate .2s; }
+.v-album .dots button img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.v-album .dots button:hover { opacity: .9; }
+.v-album .dots button[aria-current="true"] { opacity: 1; translate: 0 -4px; }
+.v-album .prev, .v-album .next { border: 1px solid var(--gold); background: none; color: var(--gold); padding: 7px 12px; }
+.v-album .copy { background: var(--paper); color: var(--ink); background-image: url("news-paper.webp"); background-size: 900px auto; background-blend-mode: multiply; }
+.v-album .catno { color: var(--red); }
+.v-album .title { margin-top: 6px; font: 30px/1.05 var(--font-poster); text-transform: uppercase; text-wrap: balance; }
+.v-album .title-km { margin-top: 4px; font: 400 15px/1.7 var(--font-moul); color: var(--green); }
+.v-album dl { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; border-top: 1px solid var(--ink); }
+.v-album dt, .v-album dd { margin: 0; padding: 6px 0; border-bottom: 1px dotted #1F2A4477; }
+.v-album dt { font: 700 11px/1.6 var(--font-type); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding-right: 18px; }
+.v-album dd { font: 700 14px/1.5 var(--font-type); }
+.v-album .summary { margin-top: 14px; font: italic 400 16.5px/1.5 var(--font-serif); }
+.v-album h4 { margin-top: 20px; font: 700 12px/1.3 var(--font-type); letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.v-album h4 + p { margin-top: 6px; font-size: 15px; line-height: 1.5; }
+.v-album .feats { margin-top: 6px; display: grid; gap: 6px; counter-reset: v; }
+.v-album .feats li { display: grid; grid-template-columns: 22px 1fr; font-size: 15px; line-height: 1.45; counter-increment: v; }
+.v-album .feats li::before { content: counter(v, lower-alpha) "."; font: 700 13px/22px var(--font-type); color: var(--red); }
+.v-album .stack { margin-top: 8px; }
+.v-album .stack li { font: 700 12px/1 var(--font-type); padding: 6px 9px; border: 1px solid var(--ink); border-radius: 2px; }
+.v-album .foot { color: #F4ECD899; border-top: 1px solid #C9A54E44; padding: 10px 20px; }
+.v-album .close { background: var(--gold); color: var(--album); border: 0; padding: 9px 14px; }
+
+@media (max-width: 560px) {
+  .v-archive .stamp { width: 70px; height: 70px; top: 12px; right: 12px; }
+  .v-archive .stamp b { font-size: 19px; }
+  .v-archive .title { font-size: 27px; padding-right: 72px; }
+  .v-cine .media { padding: 22px 40px; }
+  .v-cine .ptitle { font-size: 36px; }
+  .v-note .copy { padding-left: 54px; }
+  .v-note .score { width: 66px; height: 66px; font-size: 24px; }
+  .v-note .title { font-size: 36px; padding-right: 70px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw *, .vw *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<main class="page">
+  <header>
+    <span class="eyebrow">Study · Project viewer</span>
+    <h1>Case study window</h1>
+    <p>The pop-up that opens from a project card, shown with Driving Rule. Pick a design to compare. Arrow keys change the screenshot.</p>
+  </header>
+  <div class="switch" role="group" aria-label="Design" id="switch"></div>
+  <p class="note" id="note"></p>
+  <section class="stage" id="stage"></section>
+</main>
+
+<script>
+const D = {
+  title: "Driving Rule",
+  km: "ច្បាប់ចរាចរណ៍",
+  kmSub: "កម្មវិធីរៀនប្រឡងបើកបរ",
+  no: "04",
+  cat: "Mobile",
+  year: "2026",
+  yearKm: "២០២៦",
+  summary: "An offline study app for the Cambodian driving theory exam. Students learn 249 Khmer questions by category, then take a timed mock exam that follows the official rules.",
+  problem: "The real exam has 45 questions in a fixed order, a 45-minute limit, and an automatic fail for any wrong Priority answer. Reading through a question list doesn’t prepare you for that.",
+  solution: "A Flutter app with every question, answer and sign image bundled, so it works with no internet. An exam builder samples questions in the official section order, a GetX controller runs the timer and scoring, and results are saved on the device to track progress.",
+  points: [
+    "5 study modules with live search across 249 Khmer questions and 131 sign images",
+    "Mock exam: 45 random questions in the official order, a 45-minute timer, pass at 38",
+    "Automatic fail on any wrong Priority answer, just like the real exam",
+    "Results review with a score for each category and every answer marked",
+    "Progress saved on the device: attempts, passes and best score",
+    "Works fully offline on Android, iOS, macOS and web, with bundled Khmer fonts",
+  ],
+  stack: ["Flutter", "Dart", "GetX", "Material 3", "shared_preferences"],
+  shots: [
+    ["projects/driving/cover.jpg", "Study, home and mock exam"],
+    ["projects/driving/mobile-home.jpg", "Home with saved progress"],
+    ["projects/driving/mobile-study-list.jpg", "Sign study module with search"],
+    ["projects/driving/mobile-study-detail.jpg", "Study mode with the answer highlighted"],
+    ["projects/driving/mobile-exam-intro.jpg", "Mock exam rules"],
+    ["projects/driving/mobile-exam.jpg", "Timed Priority question"],
+    ["projects/driving/mobile-result.jpg", "Result and score by category"],
+  ],
+};
+const pad = (n) => String(n).padStart(2, "0");
+const li = (arr, cls = "") => arr.map((t) => `<li class="${cls}">${t}</li>`).join("");
+const img = `<img data-r="shot" alt="">`;
+const nav = (prev, next) => `<div class="ctrl"><button type="button" class="prev lab" data-r="prev">${prev}</button><div class="dots" data-r="dots"></div><button type="button" class="next lab" data-r="next">${next}</button></div>`;
+
+const V = {
+  current: {
+    name: "Current", sub: "On the site now",
+    note: "The neobrutal window on the site today, for reference.",
+    count: (i, n) => `${i + 1} / ${n}`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <p class="lab grow ell">Portfolio_viewer // ${D.title}</p>
+    <span class="lab chip hide-sm">${D.cat}</span>
+    <button type="button" class="x" data-r="close" aria-label="Close">✕</button>
+  </div>
+  <div class="split">
+    <div class="media">
+      <div class="row"><span class="lab count" data-r="count"></span><span class="lab cap ell" data-r="cap"></span></div>
+      <div class="frame">${img}</div>
+      ${nav("← Prev", "Next →")}
+    </div>
+    <article class="copy">
+      <span class="lab year">${D.year}</span>
+      <h3 class="title" id="vt">${D.title}</h3>
+      <p class="lab cats">${D.cat}</p>
+      <p class="summary">${D.summary}</p>
+      <h4 class="lab h-prob">The problem</h4><p>${D.problem}</p>
+      <h4 class="lab h-built">What I built</h4><p>${D.solution}</p>
+      <h4 class="lab">Key features</h4><ul class="feats">${li(D.points)}</ul>
+      <h4 class="lab">Tech stack</h4><ul class="stack">${li(D.stack, "lab")}</ul>
+    </article>
+  </div>
+  <div class="foot"><p class="lab ell">Portfolio showcase // Sao Kuntisa</p><button type="button" class="close" data-r="close">Close</button></div>
+</div>`,
+  },
+
+  archive: {
+    name: "Archive file", sub: "Typed project file",
+    note: "A project file from an old archive: film strip on the left, typed report with a rubber stamp on the right.",
+    count: (i, n) => `Frame ${pad(i + 1)} / ${pad(n)}`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar">
+    <span class="lab fileno hide-sm">File № ${D.no}</span>
+    <p class="lab grow ell"><span class="km">ឯកសារគម្រោង</span>Project file · ${D.title}</p>
+    <span class="lab chip hide-sm">${D.cat}</span>
+    <button type="button" class="x" data-r="close" aria-label="Close">✕</button>
+  </div>
+  <div class="split">
+    <div class="media">
+      <div class="row"><span class="lab count" data-r="count"></span><span class="lab cap ell" data-r="cap"></span></div>
+      <div class="mat"><i class="corner l"></i><i class="corner r"></i><div class="frame">${img}</div>
+        <div class="mat-cap lab"><span data-r="fno"></span><span class="km">រូបថតអេក្រង់</span></div></div>
+      ${nav("← Prev", "Next →")}
+    </div>
+    <article class="copy">
+      <div class="stamp" aria-hidden="true"><small>Built</small><b>${D.year}</b><span class="km">${D.yearKm}</span></div>
+      <span class="lab kicker">Case study № ${D.no}</span>
+      <h3 class="title" id="vt">${D.title}<span class="title-km">${D.km} · ${D.kmSub}</span></h3>
+      <p class="lab cats">${D.cat}</p>
+      <p class="summary">${D.summary}</p>
+      <h4 class="lab h-prob">The problem <span class="km">បញ្ហា</span></h4><p>${D.problem}</p>
+      <h4 class="lab h-built">What I built <span class="km">អ្វីដែលខ្ញុំបានបង្កើត</span></h4><p>${D.solution}</p>
+      <h4 class="lab">Key features <span class="km">មុខងារសំខាន់ៗ</span></h4><ul class="feats">${li(D.points)}</ul>
+      <h4 class="lab">Tech stack <span class="km">បច្ចេកវិទ្យា</span></h4><ul class="stack">${li(D.stack, "lab")}</ul>
+    </article>
+  </div>
+  <div class="foot"><p class="lab ell">Archive of Sao Kuntisa · Phnom Penh</p><button type="button" class="close lab" data-r="close"><span class="km">បិទ</span> Close</button></div>
+</div>`,
+  },
+
+  news: {
+    name: "Newspaper", sub: "Front-page feature",
+    note: "A feature page from an old broadsheet. Press photos print in halftone; hover a photo to see it in colour.",
+    count: (i, n) => `Photo ${i + 1} of ${n}`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="mast">
+    <p class="mast-top lab"><span>Vol. I · No. ${D.no}</span><span class="km hide-sm">កាសែតគម្រោង</span><button type="button" class="fold lab" data-r="close">✕ Fold</button></p>
+    <h2 class="mast-name">The Kuntisa Daily</h2>
+    <p class="mast-line lab"><span>Phnom Penh, ${D.year}</span><span class="hide-sm">${D.cat} edition</span><span>500 Riel</span></p>
+  </div>
+  <div class="headline"><h3 id="vt">${D.title}</h3><p>${D.summary}</p></div>
+  <div class="split">
+    <div class="media">
+      <div class="frame">${img}</div>
+      <p class="figcap"><b data-r="count"></b><span data-r="cap"></span></p>
+      ${nav("‹ Previous photo", "Next photo ›")}
+    </div>
+    <article class="copy">
+      <div class="cols">
+        <h4>The problem</h4><p class="drop">${D.problem}</p>
+        <h4>What I built</h4><p>${D.solution}</p>
+        <h4>Key features</h4><ul class="feats">${li(D.points)}</ul>
+        <div class="classified"><span class="lab">Classified · Built with</span><p>${D.stack.join(" · ")}</p></div>
+      </div>
+    </article>
+  </div>
+  <div class="foot"><p class="lab ell">By Sao Kuntisa · Continued on page ${Number(D.no) + 1}</p><button type="button" class="close lab" data-r="close">Close paper</button></div>
+</div>`,
+  },
+
+  cine: {
+    name: "Cinema poster", sub: "1960s film night",
+    note: "A night at a 1960s Phnom Penh cinema: screenshots flicker onto the screen like a new reel, the write-up is the poster.",
+    count: (i, n) => `Reel ${i + 1}/${n}`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar"><span class="lab">★ Now showing ★</span><span class="km hide-sm">កំពុងបញ្ចាំង</span><button type="button" class="x" data-r="close" aria-label="Close">✕</button></div>
+  <div class="bulbs" aria-hidden="true"></div>
+  <div class="split">
+    <div class="media">
+      <div class="screen"><div class="frame" data-r="frame">${img}</div></div>
+      <p class="reel"><b data-r="count"></b><span data-r="cap"></span></p>
+      ${nav("◂ Rewind", "Next reel ▸")}
+    </div>
+    <article class="copy">
+      <p class="presents">Sao Kuntisa presents</p>
+      <h3 class="ptitle" id="vt">${D.title}</h3>
+      <p class="ptitle-km">${D.km}</p>
+      <p class="tagline">${D.summary}</p>
+      <div class="billing">
+        <div><h4>The plot</h4><p>${D.problem}</p></div>
+        <div><h4>The making</h4><p>${D.solution}</p></div>
+        <div><h4>Scenes</h4><ul class="feats">${li(D.points)}</ul></div>
+      </div>
+      <p class="credits">Starring<b>${D.stack.join(" · ")}</b></p>
+      <span class="rating">A ${D.cat} picture · ${D.year}</span>
+    </article>
+  </div>
+  <div class="foot"><p class="lab ell">In cinemas ${D.year} · Directed by Sao Kuntisa</p><button type="button" class="close lab" data-r="close">Leave theatre</button></div>
+</div>`,
+  },
+
+  rail: {
+    name: "Train ticket", sub: "Matches the intro",
+    note: "Rides on from the intro train: screenshots through a carriage window, the write-up is the ticket, features are stops on the line.",
+    count: (i, n) => `Stop ${i + 1} of ${n}`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar"><p class="lab grow ell">Tisa Line · <span class="km">ផ្លូវដែកគម្រោង</span></p><span class="lab hide-sm">Ticket № 00${D.no}</span><button type="button" class="x" data-r="close" aria-label="Close">✕</button></div>
+  <div class="split">
+    <div class="media">
+      <div class="window"><div class="frame">${img}</div><i class="shade"></i></div>
+      <div class="row"><span class="lab count" data-r="count"></span><span class="lab cap ell" data-r="cap"></span></div>
+      ${nav("← Back", "Next stop →")}
+    </div>
+    <article class="copy">
+      <h3 class="title" id="vt">${D.title}</h3>
+      <p class="title-km">${D.km} · ${D.kmSub}</p>
+      <div class="fields"><div><small>Class</small><b>${D.cat}</b></div><div><small>Year</small><b>${D.year}</b></div><div><small>Stops</small><b>${pad(D.points.length)}</b></div><div><small>Seat</small><b class="red">${D.no}A</b></div></div>
+      <p class="summary">${D.summary}</p>
+      <div class="route">
+        <div class="leg"><small>From</small><div><b>The problem</b><p>${D.problem}</p></div></div>
+        <div class="leg to"><small>To</small><div><b>What I built</b><p>${D.solution}</p></div></div>
+      </div>
+      <h4 class="lab">Stops on this line <span class="km">ស្ថានីយ</span></h4><ul class="line">${li(D.points)}</ul>
+      <h4 class="lab">Carriages <span class="km">បច្ចេកវិទ្យា</span></h4><ul class="cars">${li(D.stack)}</ul>
+    </article>
+  </div>
+  <div class="foot"><p class="lab ell">✂ Keep this stub · Sao Kuntisa</p><button type="button" class="close lab" data-r="close">Tear stub</button></div>
+</div>`,
+  },
+
+  note: {
+    name: "Exercise book", sub: "Cambodian school notebook",
+    note: "An open school exercise book: screenshots taped on the grid page, notes written on the lined page and marked in red by the teacher.",
+    count: (i, n) => `p. ${i + 1}/${n}`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar">
+    <div class="label-box"><span>Name <b>Sao Kuntisa</b></span><span>Subject <b>${D.cat}</b></span><span class="hide-sm km">សៀវភៅសរសេរ</span></div>
+    <button type="button" class="x" data-r="close" aria-label="Close">close ✕</button>
+  </div>
+  <div class="split">
+    <div class="media">
+      <div class="taped"><i class="tape a"></i><i class="tape b"></i><div class="frame">${img}</div></div>
+      <div class="row"><span class="count" data-r="count"></span><span class="hand ell" data-r="cap"></span></div>
+      ${nav("← back", "next →")}
+    </div>
+    <article class="copy">
+      <div class="score" aria-label="Teacher's mark: ${D.year}">${D.year}<small>ល្អណាស់</small></div>
+      <h3 class="title" id="vt">${D.title}</h3>
+      <p class="title-km">${D.km}</p>
+      <p class="summary">${D.summary}</p>
+      <h4><span>The problem</span><span class="km">បញ្ហា</span></h4><p>${D.problem}</p>
+      <h4><span>What I built</span><span class="km">អ្វីដែលខ្ញុំបានបង្កើត</span></h4><p>${D.solution}</p>
+      <h4><span>Key features</span><span class="km">មុខងារសំខាន់ៗ</span></h4><ul class="feats">${li(D.points)}</ul>
+      <h4><span>Tech stack</span><span class="km">បច្ចេកវិទ្យា</span></h4><ul class="circled">${li(D.stack)}</ul>
+    </article>
+  </div>
+</div>`,
+  },
+
+  album: {
+    name: "Stamp album", sub: "Collector's page",
+    note: "A collector's stamp album: each screenshot is a perforated stamp you pick from the row, the write-up is the catalogue entry.",
+    count: (i, n) => `Stamp ${i + 1} of ${n}`,
+    dot: (i, [src]) => `<img src="${src}" alt="">`,
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar"><p class="lab grow ell">Stamp album<span class="km">សៀវភៅតែម</span>· Page ${D.no}</p><button type="button" class="x" data-r="close" aria-label="Close">✕</button></div>
+  <div class="split">
+    <div class="media">
+      <div class="perf big"><div class="inner">
+        <div class="top"><span>${D.km}</span><span>Tisa Post</span></div>
+        <div class="frame">${img}</div>
+        <div class="bottom"><span data-r="count"></span><b>៥០០៛</b></div>
+      </div></div>
+      <p class="cap" data-r="cap"></p>
+      <div class="dots" data-r="dots"></div>
+    </div>
+    <article class="copy">
+      <span class="lab catno">Catalogue № ${D.no}</span>
+      <h3 class="title" id="vt">${D.title}</h3>
+      <p class="title-km">${D.km}</p>
+      <dl><dt>Issued</dt><dd>${D.year}</dd><dt>Series</dt><dd>${D.cat}</dd><dt>Set</dt><dd>${D.shots.length} stamps</dd><dt>Perf.</dt><dd>12½</dd></dl>
+      <p class="summary">${D.summary}</p>
+      <h4>Notes · The problem</h4><p>${D.problem}</p>
+      <h4>Design · What I built</h4><p>${D.solution}</p>
+      <h4>Varieties · Key features</h4><ul class="feats">${li(D.points)}</ul>
+      <h4>Printed with</h4><ul class="stack">${li(D.stack)}</ul>
+    </article>
+  </div>
+  <div class="foot"><p class="lab ell">Collection of Sao Kuntisa</p><button type="button" class="close lab" data-r="close">Close album</button></div>
+</div>`,
+  },
+};
+
+const stage = document.getElementById("stage");
+let current = "news";
+let slide = 0;
+const q = (r) => stage.querySelectorAll(`[data-r="${r}"]`);
+
+function show(i, flick = true) {
+  const n = D.shots.length;
+  slide = (i + n) % n;
+  const [src, cap] = D.shots[slide];
+  q("shot").forEach((el) => { el.src = src; el.alt = cap; });
+  q("cap").forEach((el) => (el.textContent = cap));
+  q("count").forEach((el) => (el.textContent = V[current].count(slide, n)));
+  q("fno").forEach((el) => (el.textContent = `Frame ${pad(slide + 1)}`));
+  q("dots").forEach((box) => [...box.children].forEach((d, j) => d.setAttribute("aria-current", j === slide)));
+  if (flick) q("frame").forEach((f) => { f.classList.remove("flick"); void f.offsetWidth; f.classList.add("flick"); });
+}
+
+function render() {
+  const v = V[current];
+  stage.className = "stage v-" + current;
+  stage.innerHTML = v.html() + `<button type="button" class="reopen" id="reopen" hidden>Open case study →</button>`;
+  q("dots").forEach((box) => {
+    D.shots.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", "Show " + s[1]);
+      if (v.dot) b.innerHTML = v.dot(i, s);
+      b.onclick = () => show(i);
+      box.append(b);
+    });
+  });
+  q("prev").forEach((b) => (b.onclick = () => show(slide - 1)));
+  q("next").forEach((b) => (b.onclick = () => show(slide + 1)));
+  const vw = stage.querySelector(".vw");
+  const reopen = document.getElementById("reopen");
+  q("close").forEach((b) => (b.onclick = () => { vw.hidden = true; reopen.hidden = false; reopen.focus(); }));
+  reopen.onclick = () => { vw.hidden = false; reopen.hidden = true; };
+  document.getElementById("note").textContent = v.note;
+  show(slide, false);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest(".switch")) return;
+  if (e.key === "ArrowLeft") show(slide - 1);
+  if (e.key === "ArrowRight") show(slide + 1);
+});
+
+const sw = document.getElementById("switch");
+Object.entries(V).forEach(([key, v]) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.id = "v-" + key;
+  b.dataset.v = key;
+  b.innerHTML = `${v.name}<small>${v.sub}</small>`;
+  b.onclick = () => pick(key);
+  sw.append(b);
+});
+function pick(key) {
+  current = key;
+  sw.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === key));
+  try { localStorage.setItem("viewer-variant", key); } catch {}
+  render();
+}
+let saved = "news";
+try { const s = localStorage.getItem("viewer-variant"); if (s && V[s]) saved = s; } catch {}
+const fromHash = location.hash.slice(1);
+pick(V[fromHash] ? fromHash : saved);
+</script>

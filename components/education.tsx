@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { education, type Accent } from "@/lib/content";
+import { ReliefStrip } from "./khmer-decor";
 
 const accentBg: Record<Accent, string> = {
   yellow: "bg-yellow",
@@ -21,6 +22,7 @@ export function EducationCards() {
             <span className="label">Education</span>
             <span className="label">{e.when}</span>
           </div>
+          <ReliefStrip />
           <div className="flex items-center gap-4 p-5">
             <div className="relative size-16 shrink-0 overflow-hidden border-[3px] border-ink bg-paper shadow-[3px_3px_0_var(--ink)] sm:size-20">
               <Image src={e.logo.src} alt={`${e.school} logo`} fill sizes="80px" className="object-contain p-2" />

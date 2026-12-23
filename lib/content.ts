@@ -4,14 +4,18 @@
 import {
   siBootstrap,
   siCss,
+  siDart,
   siFigma,
   siFlask,
   siFlutter,
+  siGetx,
   siGithub,
-  siGsap,
+  siGithubpages,
   siHtml5,
   siJavascript,
+  siJsonwebtokens,
   siLaravel,
+  siMaterialdesign,
   siMysql,
   siNextdotjs,
   siNodedotjs,
@@ -20,30 +24,38 @@ import {
   siPostgresql,
   siPython,
   siReact,
+  siShadcnui,
+  siSqlalchemy,
   siSqlite,
+  siSupabase,
   siTailwindcss,
   siTelegram,
-  siThreedotjs,
   siTypescript,
+  siVercel,
+  siVite,
   type SimpleIcon,
 } from "simple-icons";
 
 export const profile = {
   name: "Sao Kuntisa",
+  nameKm: "សៅ គន្ធទិសា",
   short: "Tisa",
-  role: "Full Stack Developer",
+  role: "Junior Software Developer",
   subtitle: "Software Development Student",
   city: "Phnom Penh",
   location: "Phnom Penh, Cambodia",
+  address: "#5, Street 17, Sangkat Chak Angre Kroam, Khan Mean Chey, Phnom Penh, Cambodia",
   intro: "A developer who loves turning ideas into reality.",
   email: "kuntisa77@gmail.com",
   phone: "(+855) 78 640 648",
   phoneHref: "tel:+85578640648",
+  // the CV in /public, offered as a download
+  cv: "/Sao_Kuntisa_CV.pdf",
 };
 
 export const socials: { label: string; href: string; logo: SimpleIcon }[] = [
   { label: "Telegram", href: "https://t.me/kuntisa12", logo: siTelegram },
-  { label: "GitHub", href: "https://github.com/Tisaa-no-smoke", logo: siGithub },
+  { label: "GitHub", href: "https://github.com/kuntisa-dev", logo: siGithub },
 ];
 
 export type Accent = "yellow" | "pink" | "blue" | "mint";
@@ -52,6 +64,8 @@ export type Accent = "yellow" | "pink" | "blue" | "mint";
 // `shots` are screenshots in /public, shown on the card and in the case-study viewer.
 export type Project = {
   title: string;
+  // shown under the title in the case-study viewer
+  titleKm?: string;
   category: string[];
   accent: Accent;
   year: string;
@@ -66,13 +80,42 @@ export type Project = {
   live?: string;
 };
 
+// Logos for the tools in a project's `stack`, shown in the case-study viewer.
+// Tools missing here (localStorage, shared_preferences) get a plain storage icon.
+export const toolLogos: Record<string, SimpleIcon> = {
+  React: siReact,
+  Vite: siVite,
+  Tailwind: siTailwindcss,
+  "shadcn/ui": siShadcnui,
+  Flask: siFlask,
+  SQLAlchemy: siSqlalchemy,
+  PostgreSQL: siPostgresql,
+  Supabase: siSupabase,
+  JWT: siJsonwebtokens,
+  HTML: siHtml5,
+  CSS: siCss,
+  JavaScript: siJavascript,
+  "GitHub Pages": siGithubpages,
+  Bootstrap: siBootstrap,
+  Vercel: siVercel,
+  Flutter: siFlutter,
+  Dart: siDart,
+  GetX: siGetx,
+  "Material 3": siMaterialdesign,
+  "Next.js": siNextdotjs,
+  TypeScript: siTypescript,
+};
+
+// Anchor id for a project's card, so other sections can link to it.
+export const projectId = (title: string) => `project-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
 export const projects: Project[] = [
   {
     title: "Diabetes Expert System",
     category: ["AI", "Web"],
     accent: "blue",
     year: "2026",
-    award: "1st Place · AI Expert System & Innovation 2026, Norton University",
+    award: "1st Place · AI Expert System & Innovation 2026, Norton University, as a team of four",
     summary:
       "A bilingual diabetes decision-support system. It analyzes symptoms and lab results, then gives explainable assessments and personalized care guidance.",
     problem:
@@ -96,7 +139,7 @@ export const projects: Project[] = [
       { src: "/projects/diabetes/rules-knowledge-base.jpg", caption: "Knowledge base rules" },
     ],
     live: "https://diabetes-expert-system-v3.vercel.app/",
-    code: "https://github.com/Tisaa-no-smoke/Diabetes_Expert_system",
+    code: "https://github.com/kuntisa-dev/Diabetes_Expert_system",
   },
   {
     title: "Game Top Up",
@@ -123,7 +166,7 @@ export const projects: Project[] = [
       { src: "/projects/topup/mobile-receipt.jpg", caption: "Receipt" },
     ],
     live: "https://tisaa-no-smoke.github.io/games-top-up-website/#/",
-    code: "https://github.com/Tisaa-no-smoke/games-top-up-website",
+    code: "https://github.com/kuntisa-dev/games-top-up-website",
   },
   {
     title: "Kingdom Homecraft",
@@ -151,10 +194,11 @@ export const projects: Project[] = [
       { src: "/projects/homecraft/mobile-receipts.jpg", caption: "Receipt history" },
     ],
     live: "https://webdevassaignment.vercel.app",
-    code: "https://github.com/Tisaa-no-smoke/Web_Assignment",
+    code: "https://github.com/kuntisa-dev/Web_Assignment",
   },
   {
     title: "Driving Rule",
+    titleKm: "ច្បាប់ចរាចរណ៍ · កម្មវិធីរៀនប្រឡងបើកបរ",
     category: ["Mobile"],
     accent: "mint",
     year: "2026",
@@ -205,7 +249,7 @@ export type Skill = { name: string; logo?: SimpleIcon };
 export type SkillGroup = {
   group: string;
   km: string;
-  icon: "frontend" | "frameworks" | "backend" | "data";
+  icon: "frontend" | "frameworks" | "languages" | "data";
   color: Accent | "surface";
   items: Skill[];
 };
@@ -221,6 +265,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "CSS", logo: siCss },
       { name: "JavaScript", logo: siJavascript },
       { name: "TypeScript", logo: siTypescript },
+      { name: "React", logo: siReact },
       { name: "Tailwind CSS", logo: siTailwindcss },
       { name: "Bootstrap", logo: siBootstrap },
     ],
@@ -231,7 +276,6 @@ export const skillGroups: SkillGroup[] = [
     icon: "frameworks",
     color: "pink",
     items: [
-      { name: "React", logo: siReact },
       { name: "Next.js", logo: siNextdotjs },
       { name: "Laravel", logo: siLaravel },
       { name: "Flask", logo: siFlask },
@@ -239,15 +283,15 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
-    group: "Backend",
-    km: "ផ្នែកក្រោយ",
-    icon: "backend",
+    group: "Programming languages",
+    km: "ភាសាសរសេរកម្មវិធី",
+    icon: "languages",
     color: "blue",
     items: [
-      { name: "Node.js", logo: siNodedotjs },
       { name: "PHP", logo: siPhp },
       { name: "Python", logo: siPython },
       { name: "Java", logo: siOpenjdk },
+      { name: "Dart", logo: siDart },
     ],
   },
   {
@@ -266,37 +310,66 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
+// Power BI has no mark in simple-icons; the stamp draws its bars instead (components/skills.tsx).
 export const learning: Skill[] = [
-  { name: "Three.js", logo: siThreedotjs },
-  { name: "React Three Fiber" },
-  { name: "GSAP", logo: siGsap },
+  { name: "Node.js", logo: siNodedotjs },
+  { name: "Power BI" },
 ];
 
 export const softSkills = [
-  "Critical thinking",
-  "Problem solving",
-  "Teamwork",
-  "Communication",
-  "Adaptability",
-  "Willingness to learn",
+  { en: "Critical thinking", km: "ការគិតបែបត្រិះរិះ" },
+  { en: "Problem solving", km: "ការដោះស្រាយបញ្ហា" },
+  { en: "Teamwork", km: "ការងារជាក្រុម" },
+  { en: "Communication", km: "ការប្រាស្រ័យទាក់ទង" },
+  { en: "Adaptability", km: "ការសម្របខ្លួន" },
+  { en: "Willingness to learn", km: "ឆន្ទៈក្នុងការរៀនសូត្រ" },
+  { en: "Discipline", km: "ការមានវិន័យ" },
 ];
 
-export const languages = ["Khmer", "English"];
+export const languages = [
+  { en: "Khmer", km: "ខ្មែរ" },
+  { en: "English", km: "អង់គ្លេស" },
+];
 
-export const achievements = [
+// `photos` are in /public/awards; `press` is outside coverage of the event.
+export type Achievement = {
+  title: string;
+  event: string;
+  project: string;
+  org: string;
+  date: string;
+  detail: string;
+  team: string[];
+  advisor: string;
+  photos: { src: string; width: number; height: number; caption: string; alt: string }[];
+  press: { label: string; href: string };
+};
+
+export const achievements: Achievement[] = [
   {
     title: "1st Place",
     event: "AI Expert System & Innovation 2026",
-    org: "Norton University",
-    detail: "Awarded for the Diabetes Expert System.",
+    project: "Diabetes Expert System",
+    org: "Norton University · Department of Computer Studies",
+    date: "September 26, 2026",
+    detail:
+      "Our team of four won first place with the Diabetes Expert System, a bilingual decision-support system that explains every diagnosis it gives. Ten student teams presented AI projects, and five made it to the final round.",
+    team: ["Sao Kuntisa", "Sary Danish", "Chan Chungchhay", "Chheng Vichea"],
+    advisor: "Prof. Sek Socheat",
+    photos: [
+      { src: "/awards/ai-expert-2026-award.jpg", width: 1600, height: 1067, caption: "Receiving the award", alt: "The team receiving the first-place plaque and certificate from Norton University faculty on stage" },
+      { src: "/awards/ai-expert-2026-pitch.jpg", width: 1600, height: 1066, caption: "Presenting to the judges", alt: "The team presenting the Diabetes Expert System to the judges and audience, with the app on screen" },
+      { src: "/awards/ai-expert-2026-certificate-scan.jpg", width: 1087, height: 1600, caption: "Certificate of Achievement", alt: "Certificate of Achievement for first place, awarded to Sao Kuntisa, Sary Danish, Chan Chungchhay and Chheng Vichea" },
+    ],
+    press: { label: "Read on BTV News", href: "https://www.btv.com.kh/article/116019" },
   },
 ];
 
 export const education = [
   {
     school: "Norton University",
-    course: "Software Development",
-    when: "Year 3 · Current",
+    course: "Bachelor's Degree in Software Development",
+    when: "Year 4 · Current",
     accent: "blue" as Accent,
     logo: { src: "/logos/norton-university.png" },
   },
@@ -310,6 +383,20 @@ export const education = [
 ];
 
 // Scrolling strip under the hero. `km: true` renders the item in the Khmer font.
+// The newspaper clipping round the hero photo. The date in the blue bar is filled in with today's date.
+export const clipping = {
+  mastheadKm: "អាយធីដៃថ្មី",
+  masthead: "The Tisa Post",
+  edition: "Portfolio edition · Nº 001",
+  headline: "Junior dev makes the web move",
+  caption: "Junior Software Developer, in Phnom Penh. Hover for the Khmer dress.",
+  columns: [
+    "Sao Kuntisa is in the fourth year of a Bachelor's Degree in Software Development at Norton University, building frontend-first web apps in React, Next.js and GSAP for Khmer and English readers.",
+    "This year Kuntisa's team of four won 1st place at the AI Expert System & Innovation 2026 competition with a diabetes decision-support system that explains every assessment it gives.",
+    "Other work includes Tisa TopUp, a game credits store with KHQR payment; Kingdom Homecraft, priced in USD and riel; and Driving Rule, which teaches all 249 Khmer theory questions offline.",
+  ],
+};
+
 export const ticker: { text: string; km?: boolean }[] = [
   { text: "Always learning" },
   { text: "Always building" },

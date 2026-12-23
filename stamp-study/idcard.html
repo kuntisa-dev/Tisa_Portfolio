@@ -1,0 +1,484 @@
+<title>ID Card Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Kantumruy+Pro:wght@500;700&family=Mrs+Saint+Delafield&family=Space+Grotesk:wght@400;500;700&family=Ultra&display=swap">
+<style>
+/* Layout: the Contact section's badge on its own, hanging from a krama lanyard in the middle of the page, with a short
+   changelog below. Deliberately light only: the badge is a "light island" on the site in both themes. */
+:root {
+  color-scheme: light;
+  /* the card's outline with the lanyard slot cut out, for both faces and every slice of the edge */
+  --slot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 476' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='m'%3E%3Crect width='300' height='476' fill='white'/%3E%3Crect x='122' y='12' width='56' height='11' rx='5.5' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='300' height='476' fill='white' mask='url(%23m)'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+  --paper: #FFF6E5;
+  --ink: #111111;
+  --muted: #4A4540;
+  --blue: #1F4E9A;
+  --cream: #FBF4EA;
+  --krama-red: #9E1B32;
+  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-type: "Courier Prime", "Courier New", monospace;
+  --font-wood: "Ultra", Georgia, serif;
+  --font-khmer: "Kantumruy Pro", "Space Grotesk", sans-serif;
+  --font-sign: "Mrs Saint Delafield", cursive;
+}
+body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .07 0 0 0 0 .06 0 0 0 0 .05 0 0 0 -1.4 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"),
+    linear-gradient(rgb(17 17 17 / 0.05) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgb(17 17 17 / 0.05) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 20px;
+}
+header { display: grid; gap: 6px; }
+.eyebrow { font: 700 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+header h1 { margin: 0; font: 400 clamp(30px, 5vw, 46px)/1 var(--font-display); }
+header p { margin: 0; color: var(--muted); max-width: 62ch; line-height: 1.5; }
+.hint { justify-self: center; font: 700 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.stage { display: grid; justify-items: center; overflow: clip; padding-bottom: 30px; }
+
+/* ---------------- lanyard ---------------- */
+.swing { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0; }
+/* woven red krama strap: a photo of the real fabric, eight whole checks long so it repeats without a seam,
+   shaded at the sides where the strap curves */
+.strap {
+  width: 36px;
+  height: 190px;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.22), transparent 20%, rgb(255 255 255 / 0.08) 45%, transparent 70%, rgb(0 0 0 / 0.22)),
+    url("lanyard-krama.webp") center top / 100% auto repeat-y;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+}
+/* the metal clip: a swivel ring, the hook through the card's slot */
+/* lanyard hardware, a photo: the strap's end clamped in a ridged steel crimp, a swivel and a trigger snap hook. The
+   crimp's open top sits over the strap's end */
+.hw { display: block; width: 81px; height: auto; margin-top: -4px; position: relative; z-index: 2; filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.35)); pointer-events: none; }
+/* the split ring hooks through the clasp and threads through the card's slot: the back of the ring shows only above
+   the card and through the slot (it is clipped to those, rather than layered behind the 3D card), and the short
+   stretch running down the face is drawn in front */
+.ring { position: absolute; left: 50%; top: -14px; width: 24px; height: 36px; margin-left: -12px; overflow: visible; pointer-events: none; }
+.ring-back { z-index: -1; }
+.ring-front { z-index: 3; filter: drop-shadow(0.6px 1px 0.6px rgb(0 0 0 / 0.4)); }
+
+/* ---------------- the card ---------------- */
+.card-wrap { position: relative; isolation: isolate; perspective: 1100px; margin-top: -2px; }
+.card-wrap > .tilt { position: relative; z-index: 1; }
+/* the card twists on its lanyard and tilts toward the pointer; the flip happens inside, on .card */
+.tilt { transform-style: preserve-3d; transform-origin: 50% 0; }
+.card {
+  --hx: 50%;
+  position: relative;
+  width: 300px;
+  height: 476px;
+  max-width: calc(100vw - 32px);
+  transform-style: preserve-3d;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.card:active { cursor: grabbing; }
+/* nothing inside may start the browser's own image drag or text selection while the card is held */
+.card * { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+.card img { pointer-events: none; }
+.card:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; border-radius: 16px; }
+.face {
+  position: absolute; inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: linear-gradient(160deg, #FFFDF8, #F3ECDD);
+  /* thin PVC: a hairline edge, a contact shadow and a soft one */
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.25), 0 14px 28px rgb(40 25 5 / 0.22);
+  /* the slot the clip hooks through */
+  mask: var(--slot);
+}
+/* the card is 6px thick: the faces sit on either side, with slices of card stock between them for the edge */
+.front { transform: translateZ(3px); }
+.back { transform: rotateY(180deg) translateZ(3px); }
+.slice {
+  position: absolute; inset: 0;
+  mask: var(--slot);
+  border-radius: 14px;
+  background: linear-gradient(90deg, #CFC5B0, #E9E1CF 50%, #CFC5B0);
+  backface-visibility: visible;
+}
+/* the face turns darker as it turns away from the light */
+.shade { position: absolute; inset: 0; pointer-events: none; background: #0B1020; opacity: var(--shade, 0); }
+
+/* front: newsprint-blue header band */
+.band {
+  position: absolute; inset: 0 0 auto; height: 74px;
+  background:
+    repeating-radial-gradient(circle at 110% -40%, rgb(255 255 255 / 0.08) 0 1px, transparent 1px 6px),
+    var(--blue);
+  color: var(--cream);
+}
+.band-row { position: absolute; left: 16px; right: 16px; top: 32px; display: flex; align-items: center; gap: 10px; }
+.flag { width: 39px; height: 25px; flex: none; display: block; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7), 0 1px 2px rgb(0 0 0 / 0.25); }
+.band-title { display: grid; line-height: 1.15; }
+.band-title b { font: 700 11px/1.2 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.band-title span { font: 700 12px/1.3 var(--font-khmer); }
+.band-no { margin-left: auto; font: 700 10px/1 var(--font-mono); letter-spacing: 0.12em; opacity: 0.85; }
+
+.photo {
+  position: absolute; left: 16px; top: 88px; width: 124px; height: 156px;
+  background: radial-gradient(ellipse at 50% 30%, #D6E3F2, #A9C1DF 75%);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; padding-top: 6px; }
+/* the small faint second photo, a real ID security feature */
+.ghost { position: absolute; left: 236px; top: 252px; width: 46px; height: 58px; opacity: 0.22; filter: grayscale(1) contrast(1.2); }
+.ghost img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+
+.chip { position: absolute; left: 156px; top: 92px; width: 42px; height: 32px; }
+
+.fields { position: absolute; left: 156px; right: 14px; top: 134px; display: grid; gap: 7px; }
+.field { display: grid; gap: 1px; }
+.field small { font: 700 7.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6B6458; }
+.field small [lang="km"] { font: 700 8px/1 var(--font-khmer); letter-spacing: 0; }
+.field span { font: 700 11px/1.25 var(--font-type); color: var(--ink); }
+
+.name { position: absolute; left: 16px; right: 16px; top: 256px; }
+.name small { font: 700 7.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6B6458; }
+.name small [lang="km"] { font: 700 8px/1 var(--font-khmer); letter-spacing: 0; }
+.name strong { display: block; margin-top: 4px; font: 400 25px/1 var(--font-wood); letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); }
+.name span[lang="km"].km-name { display: block; margin-top: 4px; font: 700 15px/1.3 var(--font-khmer); color: var(--krama-red); }
+
+.sign { position: absolute; left: 16px; top: 336px; width: 150px; }
+.sign small { font: 700 7.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6B6458; }
+.sign small [lang="km"] { font: 700 8px/1 var(--font-khmer); letter-spacing: 0; }
+.sign p { margin: 10px 0 0; padding-bottom: 2px; border-bottom: 1px solid rgb(0 0 0 / 0.35); font: 400 36px/0.9 var(--font-sign); color: #1C2B5A; rotate: -4deg; transform-origin: left; }
+
+/* hologram seal: a lotus in rainbow foil, the colours sliding as the card swings */
+.seal {
+  position: absolute; left: 196px; top: 318px; width: 74px; height: 74px; border-radius: 50%;
+  background: url("holo-foil.webp") var(--hx) 40% / 220px;
+  filter: hue-rotate(var(--hue, 0deg)) saturate(1.3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8), 0 0 0 1px rgb(0 0 0 / 0.1), inset 0 0 12px rgb(255 255 255 / 0.6);
+  opacity: 0.95;
+}
+.seal svg { position: absolute; inset: 14px; width: 46px; height: 46px; }
+
+/* machine-readable zone, like a passport */
+.mrz {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 62px;
+  padding: 12px 14px 0;
+  background: #EEE6D4;
+  border-top: 1px solid rgb(0 0 0 / 0.1);
+  font: 700 11.2px/1.5 "Courier Prime", "OCR B", monospace;
+  letter-spacing: 0.06em;
+  color: #2A2A2A;
+  white-space: pre;
+}
+
+/* foil laminate over the whole face: the real hologram texture, faint, its colours and pattern shifting as the card
+   moves */
+.holo {
+  position: absolute; inset: 0; pointer-events: none;
+  background: url("holo-foil.webp") var(--hx) 30% / 360px;
+  filter: hue-rotate(var(--hue, 0deg));
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+/* gloss on the laminate */
+.gloss {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.45) 45%, transparent 55%) var(--hx) 50% / 260% 100%;
+  mix-blend-mode: soft-light;
+}
+
+/* back */
+.stripe { position: absolute; left: 0; right: 0; top: 40px; height: 46px; background: linear-gradient(#1a1a1a, #2b2b2b 50%, #161616); }
+.back-body { position: absolute; left: 18px; right: 18px; top: 104px; display: grid; gap: 14px; }
+.back-title { font: 700 9px/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6B6458; }
+.back-title [lang="km"] { font: 700 10px/1.4 var(--font-khmer); letter-spacing: 0; }
+.contacts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.contacts li { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: baseline; }
+.contacts b { font: 700 8px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6B6458; }
+.contacts span { font: 700 12px/1.3 var(--font-type); color: var(--ink); overflow-wrap: anywhere; }
+.qr-row { display: flex; gap: 14px; align-items: center; }
+.qr { width: 104px; height: 104px; padding: 6px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); flex: none; }
+.qr img, .qr canvas { display: block; width: 100% !important; height: 100% !important; }
+.qr-row p { margin: 0; font: 700 11px/1.45 var(--font-type); color: var(--ink); }
+.qr-row p small { display: block; margin-top: 4px; font: 500 9px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #6B6458; }
+.fine { position: absolute; left: 18px; right: 18px; bottom: 18px; font: 500 8px/1.5 var(--font-mono); letter-spacing: 0.06em; color: #6B6458; text-align: center; }
+.fine [lang="km"] { font: 500 9px/1.5 var(--font-khmer); letter-spacing: 0; display: block; }
+
+.notes { border-top: 2px solid var(--ink); }
+.notes h2 { margin: 16px 0 4px; font: 700 13px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+.notes ul { list-style: none; margin: 0; padding: 0; display: grid; column-gap: 32px; }
+@media (min-width: 860px) { .notes ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.notes li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid rgb(17 17 17 / 0.12); }
+.notes b { font: 700 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
+.notes span { color: var(--muted); }
+@media (max-width: 480px) { .notes li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+</style>
+
+<main class="page">
+  <header>
+    <span class="eyebrow">Contact · prototype</span>
+    <h1>ID Card Study</h1>
+    <p>The Contact section's badge as a real laminated ID card on a krama lanyard, in 3D. Hover to turn it toward you, drag it sideways to swing and twist it and watch the hologram, or click it to flip it over.</p>
+  </header>
+
+  <section class="stage" aria-label="ID card">
+    <div class="swing" id="swing">
+      <div class="strap" aria-hidden="true"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <!-- brushed steel, lit from the left: a cylinder's highlight and falloff -->
+          <linearGradient id="steel" x1="0" x2="1">
+            <stop offset="0" stop-color="#6F767D"/><stop offset="0.28" stop-color="#E9EDF0"/><stop offset="0.45" stop-color="#C3C9CF"/>
+            <stop offset="0.75" stop-color="#8C939A"/><stop offset="1" stop-color="#5B6167"/>
+          </linearGradient>
+          <linearGradient id="steel-v" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F4F6F8"/><stop offset="0.5" stop-color="#A9B0B7"/><stop offset="1" stop-color="#6A7177"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <img class="hw" src="lanyard-clip.webp" alt="" width="81" height="119" draggable="false" aria-hidden="true">
+      <div class="card-wrap">
+        <svg class="ring ring-back" viewBox="138 -14 24 36" aria-hidden="true"><defs><clipPath id="ring-seen"><rect x="130" y="-20" width="40" height="20"/><rect x="122" y="12" width="56" height="11" rx="5.5"/></clipPath></defs><g clip-path="url(#ring-seen)"><ellipse cx="150" cy="4" rx="5.5" ry="15" fill="none" stroke="url(#steel)" stroke-width="2.4"/><ellipse cx="149.1" cy="4" rx="4.5" ry="14.4" fill="none" stroke="#5B6167" stroke-width="0.5"/></g></svg>
+        <div class="tilt" id="tilt">
+        <div class="card" id="card" tabindex="0" role="button" aria-label="ID card for Sao Kuntisa. Press to flip.">
+          <!-- front -->
+          <div class="face front">
+            <div class="band">
+              <div class="band-row">
+                <img class="flag" src="flag-cambodia.webp" alt="Flag of Cambodia" width="250" height="160" draggable="false">
+                <span class="band-title"><b>Portfolio pass</b><span lang="km">ប័ណ្ណសម្គាល់</span></span>
+                <span class="band-no">Nº 2026</span>
+              </div>
+            </div>
+            <div class="photo"><img src="tisa-cutout.png" alt="Sao Kuntisa in a black suit" draggable="false"></div>
+            <svg class="chip" viewBox="0 0 42 32" aria-hidden="true">
+              <defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4DC94"/><stop offset="0.5" stop-color="#C9A24A"/><stop offset="1" stop-color="#E9C977"/></linearGradient></defs>
+              <rect x="0.5" y="0.5" width="41" height="31" rx="5" fill="url(#gold)" stroke="#9C7A2E"/>
+              <path d="M0 11h13v10H0M42 11H29v10h13M13 0v32M29 0v32M13 16h16" fill="none" stroke="#9C7A2E" stroke-width="1"/>
+            </svg>
+            <div class="fields">
+              <div class="field"><small>Role · <span lang="km">តួនាទី</span></small><span>Junior Software Developer</span></div>
+              <div class="field"><small>Issued · <span lang="km">ចេញនៅ</span></small><span>Phnom Penh, Cambodia</span></div>
+              <div class="field"><small>Status</small><span>Open to work · 2026</span></div>
+            </div>
+            <div class="name">
+              <small>Name · <span lang="km">ឈ្មោះ</span></small>
+              <strong>Sao Kuntisa</strong>
+              <span lang="km" class="km-name">សៅ គន្ធទិសា</span>
+            </div>
+            <div class="sign">
+              <small>Signature · <span lang="km">ហត្ថលេខា</span></small>
+              <p>Kuntisa</p>
+            </div>
+            <div class="ghost" aria-hidden="true"><img src="tisa-cutout.png" alt="" draggable="false"></div>
+            <div class="seal" aria-hidden="true">
+              <svg viewBox="0 0 46 46" fill="none" stroke="rgb(40 40 70 / 0.55)" stroke-width="1.3">
+                <path d="M23 8c4 5 5 11 0 18c-5-7-4-13 0-18Z"/><path d="M23 26c-6-2-11-7-12-13c6 1 10 5 12 13Z"/><path d="M23 26c6-2 11-7 12-13c-6 1-10 5-12 13Z"/>
+                <path d="M9 31h28M13 35h20"/>
+              </svg>
+            </div>
+            <div class="mrz" aria-hidden="true">IDKHM&lt;&lt;SAO&lt;&lt;KUNTISA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+JUNIOR&lt;DEV&lt;&lt;2026&lt;&lt;PHNOM&lt;PENH&lt;&lt;</div>
+            <div class="holo" aria-hidden="true"></div>
+            <div class="gloss" aria-hidden="true"></div>
+            <div class="shade" aria-hidden="true"></div>
+          </div>
+          <!-- back -->
+          <div class="face back">
+            <div class="stripe" aria-hidden="true"></div>
+            <div class="back-body">
+              <span class="back-title">If found, please return to · <span lang="km">សូមប្រគល់ជូន</span></span>
+              <ul class="contacts">
+                <li><b>Email</b><span>kuntisa77@gmail.com</span></li>
+                <li><b>Phone</b><span>(+855) 78 640 648</span></li>
+                <li><b>Telegram</b><span>t.me/kuntisa12</span></li>
+                <li><b>GitHub</b><span>kuntisa-dev</span></li>
+              </ul>
+              <div class="qr-row">
+                <div class="qr" id="qr" aria-hidden="true"></div>
+                <p>Scan for my GitHub<small>github.com/<br>kuntisa-dev</small></p>
+              </div>
+            </div>
+            <p class="fine">This card belongs to Sao Kuntisa. Not valid for travel, valid for hiring.<span lang="km">សូមអរគុណ</span></p>
+            <div class="holo" aria-hidden="true"></div>
+            <div class="gloss" aria-hidden="true"></div>
+            <div class="shade" aria-hidden="true"></div>
+          </div>
+        </div>
+        </div>
+        <svg class="ring ring-front" viewBox="138 -14 24 36" aria-hidden="true"><path d="M155.30 0.00 L155.39 1.01 L155.45 2.04 L155.49 3.07 L155.50 4.11 L155.48 5.15 L155.44 6.19 L155.37 7.21 L155.28 8.22 L155.16 9.21 L155.01 10.17 L154.84 11.10 L154.65 12.00" fill="none" stroke="#5B6167" stroke-width="3"/><path d="M155.30 0.00 L155.39 1.01 L155.45 2.04 L155.49 3.07 L155.50 4.11 L155.48 5.15 L155.44 6.19 L155.37 7.21 L155.28 8.22 L155.16 9.21 L155.01 10.17 L154.84 11.10 L154.65 12.00" fill="none" stroke="url(#steel-v)" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </section>
+  <p class="hint">Drag sideways to swing · Click or press Enter to flip</p>
+
+  <section class="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h">What changed</h2>
+    <ul>
+      <li><b>Card</b><span>A thin laminated plastic card with rounded corners, a hairline edge and a soft shadow, instead of the thick black outline and hard shadow.</span></li>
+      <li><b>Lanyard</b><span>Your photo of a real woven red-check strap, the same checks as the hero banner, and a silver swivel clip hooked through a slot cut in the card.</span></li>
+      <li><b>Hologram</b><span>Your holographic lotus foil, faint over the whole card and bright in the round seal. Its colours and pattern shift as the card swings and twists, and a gloss crosses the laminate.</span></li>
+      <li><b>Photo</b><span>A light-blue studio backdrop like a real ID photo, plus a small faint ghost copy, a real security feature.</span></li>
+      <li><b>Fields</b><span>Name in Ultra like the hero, សៅ គន្ធទិសា in red, a gold chip, role, issue place, status, and a handwritten signature.</span></li>
+      <li><b>Passport strip</b><span>Two machine-readable lines along the bottom, spelling out your name, role, year and city.</span></li>
+      <li><b>3D</b><span>The card is 6px thick, so its edge shows as it turns. It twists slowly on the lanyard, turns toward the pointer, twists round when dragged, and darkens as it turns away from the light.</span></li>
+      <li><b>Back</b><span>Click to flip: a magnetic stripe, "If found, please return to" with your email, phone, Telegram and GitHub, and a working QR code to your GitHub.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var swing = document.getElementById("swing");
+  var card = document.getElementById("card");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (window.QRCode) {
+    new QRCode(document.getElementById("qr"), { text: "https://github.com/kuntisa-dev", width: 184, height: 184, colorDark: "#111111", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  }
+  if (!window.gsap) return;
+  var tilt = document.getElementById("tilt");
+  // card stock between the faces, so the edge shows when it turns
+  for (var z = -2.5; z <= 2.5; z += 0.5) {
+    var sl = document.createElement("div");
+    sl.className = "slice";
+    sl.style.transform = "translateZ(" + z + "px)";
+    card.insertBefore(sl, card.firstChild);
+  }
+
+  // the foil follows the swing: tilt left and the colours slide one way, right and they slide back
+  gsap.ticker.add(function () {
+    var r = gsap.getProperty(swing, "rotation") || 0;
+    var ty = gsap.getProperty(tilt, "rotationY") || 0;
+    var tx = gsap.getProperty(tilt, "rotationX") || 0;
+    card.style.setProperty("--hx", (50 + r * 5 + ty * 1.6 + tx).toFixed(1) + "%");
+    card.style.setProperty("--hue", (r * 6 + ty * 4 + tx * 3).toFixed(1) + "deg");
+    // light comes from the front left: turning away (or the back face turning toward you) darkens a little
+    var turn = Math.min(1, Math.abs(Math.sin((ty * Math.PI) / 180)) + Math.abs(tx) / 60);
+    card.style.setProperty("--shade", (turn * 0.2).toFixed(3));
+  });
+
+  // one animation per property at a time: a new tween takes over from whatever was moving the card, so the sway,
+  // the hover tilt, the drag and the spring back never pull against each other
+  gsap.defaults({ overwrite: "auto" });
+
+  var intro = null, sway = null, turn = null;
+  // the resting sway: it eases from wherever the card is into a gentle swing, and turns slowly on the lanyard, a beat
+  // out of step with the swing
+  function startIdle() {
+    if (reduce || drag || hovering) return;
+    // wait until both springs have settled; whichever finishes last starts the sway
+    if (!sway && (gsap.isTweening(swing) || gsap.isTweening(tilt))) return;
+    stopIdle();
+    sway = gsap.timeline()
+      .to(swing, { rotation: -2.5, duration: 0.9, ease: "sine.inOut" })
+      .to(swing, { rotation: 2.5, duration: 1.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    turn = gsap.timeline()
+      .to(tilt, { rotationY: -16, rotationX: 0, duration: 1.6, ease: "sine.inOut" })
+      .to(tilt, { rotationY: 16, duration: 3.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  }
+  // stop everything that moves the card on its own; if it is still dropping in, finish the drop at once so it is never
+  // left half faded or mid-bounce
+  function stopIdle() {
+    if (intro) {
+      var t = intro;
+      intro = null;
+      t.eventCallback("onComplete", null);
+      t.progress(1).kill();
+    }
+    if (sway) sway.kill();
+    if (turn) turn.kill();
+    sway = turn = null;
+  }
+
+  // hover: the card turns toward the pointer
+  var hovering = false;
+  if (!reduce && window.matchMedia("(hover: hover)").matches) {
+    card.addEventListener("pointerenter", function () {
+      if (drag) return;
+      hovering = true;
+      stopIdle();
+    });
+    card.addEventListener("pointermove", function (e) {
+      if (drag || !hovering) return;
+      var b = tilt.parentElement.getBoundingClientRect();
+      var px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+      gsap.to(tilt, { rotationY: (px - 0.5) * 36, rotationX: (0.5 - py) * 18, duration: 0.4, ease: "power2.out" });
+    });
+    card.addEventListener("pointerleave", function () {
+      if (drag) return;
+      hovering = false;
+      gsap.to(tilt, { rotationY: 0, rotationX: 0, duration: 0.8, ease: "elastic.out(1, 0.4)", onComplete: startIdle });
+    });
+  }
+  if (!reduce) {
+    intro = gsap.timeline({ onComplete: function () { intro = null; startIdle(); } })
+      .from(swing, { yPercent: -45, autoAlpha: 0, duration: 0.9, ease: "bounce.out" })
+      .fromTo(swing, { rotation: 10 }, { rotation: 0, duration: 1.4, ease: "elastic.out(1, 0.3)" }, 0.35);
+  }
+
+  // drag sideways to swing it; a quick press without a drag flips it
+  var drag = null, flipped = false;
+  function flip() {
+    flipped = !flipped;
+    gsap.to(card, { rotationY: flipped ? 180 : 0, duration: reduce ? 0 : 0.8, ease: "back.out(1.3)" });
+  }
+  var swingTo, twistTo;
+  card.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    stopIdle();
+    gsap.killTweensOf([swing, tilt]);
+    gsap.to(tilt, { rotationX: 0, duration: 0.3 });
+    swingTo = gsap.quickTo(swing, "rotation", { duration: 0.25, ease: "power2.out" });
+    twistTo = gsap.quickTo(tilt, "rotationY", { duration: 0.3, ease: "power2.out" });
+    // carry on from wherever the card is, so grabbing it mid-swing doesn't make it jump
+    drag = {
+      x: e.clientX,
+      t: performance.now(),
+      moved: false,
+      rot: gsap.getProperty(swing, "rotation") || 0,
+      twist: gsap.getProperty(tilt, "rotationY") || 0
+    };
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) drag.moved = true;
+    swingTo(gsap.utils.clamp(-30, 30, drag.rot + dx * -0.18));
+    // dragging also twists it round, far enough to see its edge
+    twistTo(gsap.utils.clamp(-70, 70, drag.twist + dx * 0.35));
+  });
+  function release(e) {
+    if (!drag) return;
+    var tap = e.type === "pointerup" && !drag.moved && performance.now() - drag.t < 350;
+    drag = null;
+    if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId);
+    if (tap) flip();
+    gsap.to(tilt, { rotationY: 0, rotationX: 0, duration: 1.8, ease: "elastic.out(1, 0.25)", onComplete: startIdle });
+    gsap.to(swing, { rotation: 0, duration: 1.6, ease: "elastic.out(1, 0.22)", onComplete: startIdle });
+  }
+  card.addEventListener("pointerup", release);
+  card.addEventListener("pointercancel", release);
+  card.addEventListener("lostpointercapture", function (e) { if (drag) release(e); });
+  card.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
+  });
+})();
+</script>

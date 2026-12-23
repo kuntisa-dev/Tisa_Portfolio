@@ -7,17 +7,20 @@ const bg: Record<Accent, string> = {
   mint: "bg-mint",
 };
 
-// Bilingual poster heading: number label, English title, Khmer title on a color block.
+// Bilingual poster heading: number label, English title, Khmer title on a color block, and an optional
+// sticker after it (kept in the row, so it stays beside the Khmer title when the heading wraps).
 export function SectionTitle({
   index,
   en,
   km,
   accent,
+  sticker,
 }: {
   index: string;
   en: string;
   km: string;
   accent: Accent;
+  sticker?: React.ReactNode;
 }) {
   return (
     <div className="mb-12 flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -29,6 +32,7 @@ export function SectionTitle({
       >
         {km}
       </span>
+      {sticker}
     </div>
   );
 }

@@ -1,0 +1,656 @@
+<title>Award Viewer Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Caveat:wght@500;700&family=Courier+Prime:wght@400;700&family=JetBrains+Mono:wght@500;700&family=Kantumruy+Pro:wght@500;600;700&family=Moul&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,800;1,6..72,400;1,6..72,600&family=Space+Grotesk:wght@400;500;700&family=Ultra&display=swap">
+<style>
+/* Layout: header and design switch, then one stage holding the award window. The page follows the theme;
+   each window design is a printed object (certificate, notice board, report card, album), so its own colours
+   stay the same in both themes. */
+:root {
+  --bg: #FFF6E5;
+  --fg: #111111;
+  --muted: #4A4540;
+  --dots: #11111118;
+  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-type: "Courier Prime", "Courier New", monospace;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-poster: "Ultra", "Archivo Black", Georgia, serif;
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
+  --font-khmer: "Kantumruy Pro", "Space Grotesk", system-ui, sans-serif;
+  --font-moul: "Moul", "Kantumruy Pro", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #141414; --fg: #FFF6E5; --muted: #BDB5A8; --dots: #FFF6E512; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #141414; --fg: #FFF6E5; --muted: #BDB5A8; --dots: #FFF6E512; color-scheme: dark; }
+
+[hidden] { display: none !important; }
+body {
+  background: radial-gradient(var(--dots) 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1160px; margin: 0 auto; padding-block: 36px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 20px;
+}
+header { display: grid; gap: 6px; max-width: 64ch; }
+.eyebrow { font: 700 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 5vw, 48px); line-height: 1; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.switch { display: flex; flex-wrap: wrap; gap: 8px; }
+.switch button {
+  display: grid; gap: 2px; text-align: left; cursor: pointer;
+  font: 700 13px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 9px 12px; border: 2px solid var(--fg); background: transparent; color: var(--fg);
+}
+.switch button small { font: 500 11px/1.2 var(--font-sans); text-transform: none; letter-spacing: 0; color: var(--muted); }
+.switch button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.switch button[aria-pressed="true"] small { color: var(--bg); opacity: .75; }
+.note { margin: 0; font-size: 15px; color: var(--muted); max-width: 72ch; }
+.stage { padding: clamp(10px, 3vw, 36px); background: #6E6A63; display: grid; min-width: 0; }
+.reopen { justify-self: center; margin: 60px 0; font: 700 14px/1 var(--font-mono); text-transform: uppercase; padding: 14px 18px; border: 3px solid #111; background: #FFD23F; color: #111; cursor: pointer; box-shadow: 4px 4px 0 #111; }
+
+/* ---------- shared skeleton ---------- */
+.vw { position: relative; display: flex; flex-direction: column; height: min(820px, 92dvh); min-width: 0; }
+.split { display: grid; min-height: 0; flex: 1; overflow-y: auto; }
+@media (min-width: 840px) { .split { grid-template-columns: 1fr 1fr; overflow: hidden; } .copy { overflow-y: auto; } }
+.media { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px; min-width: 0; position: relative; }
+.copy { padding: clamp(20px, 3vw, 32px); min-width: 0; position: relative; }
+.copy p, .copy h2, .copy h3, .copy h4, .copy ul, .copy ol { margin: 0; }
+.copy ul, .copy ol { list-style: none; padding: 0; }
+.vw button { cursor: pointer; font: inherit; color: inherit; }
+.vw a { color: inherit; }
+.km { font-family: var(--font-khmer); text-transform: none; letter-spacing: 0; }
+.zoom { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.zoom img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.zoom .badge {
+  position: absolute; right: 8px; bottom: 8px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: #FBF7EC; color: #1F3FA8; box-shadow: 0 2px 6px #0006; transition: scale .15s;
+}
+.zoom .badge svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.zoom:hover .badge { scale: 1.12; }
+.thumbs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.thumbs button { padding: 0; border: 0; background: none; }
+.thumbs img { display: block; width: 64px; height: 50px; object-fit: cover; }
+.vw button:focus-visible, .vw a:focus-visible { outline: 3px solid #4D7CFE; outline-offset: 2px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* ================= current ================= */
+.v-current .vw { --ink: #111; --paper: #FFF6E5; --yellow: #FFD23F; --pink: #FF6B9D; --blue: #4D7CFE; border: 3px solid var(--ink); background: #fff; color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+.v-current .lab { font: 700 13px/16px var(--font-mono); text-transform: uppercase; }
+.v-current .bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 3px solid var(--ink); }
+.v-current .lights { display: flex; gap: 6px; }
+.v-current .lights i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+.v-current .lights i:nth-child(1) { background: var(--pink); } .v-current .lights i:nth-child(2) { background: var(--yellow); } .v-current .lights i:nth-child(3) { background: var(--blue); }
+.v-current .bar p { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-current .x { width: 32px; height: 32px; border: 2px solid var(--ink); background: none; }
+.v-current .media { background: #141414; color: #FFF6E5; }
+@media (min-width: 840px) { .v-current .media { border-right: 3px solid var(--ink); } }
+.v-current .count { border: 2px solid #FFF6E566; padding: 4px 8px; }
+.v-current .zoom { aspect-ratio: 4 / 3; background: #000; border: 2px solid #FFF6E54d; }
+.v-current .ctrl { display: flex; justify-content: center; gap: 12px; }
+.v-current .ctrl button { border: 2px solid #FFF6E5; background: none; padding: 6px 12px; }
+.v-current .ctrl button:last-child { background: var(--yellow); color: var(--ink); border-color: var(--ink); }
+.v-current .place { display: inline-block; border: 2px solid var(--ink); background: var(--yellow); padding: 6px 10px; box-shadow: 3px 3px 0 var(--ink); }
+.v-current h2 { margin-top: 16px; font: 30px/34px var(--font-display); text-transform: uppercase; }
+.v-current .org { margin-top: 8px; color: #4A4540; padding-bottom: 18px; border-bottom: 3px solid var(--ink); }
+.v-current .detail { margin-top: 18px; font-size: 17px; line-height: 1.6; }
+.v-current h4 { margin-top: 22px; }
+.v-current .team { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+.v-current .team li { border: 2px solid var(--ink); border-radius: 99px; padding: 6px 14px; font-weight: 700; }
+.v-current .adv { margin-top: 8px; font-weight: 700; }
+.v-current .links { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; }
+.v-current .links a { text-decoration: none; font-weight: 700; border: 3px solid var(--ink); padding: 10px 16px; box-shadow: 4px 4px 0 var(--ink); background: #fff; }
+.v-current .links a:first-child { background: var(--yellow); }
+
+/* ================= 1. certificate of merit ================= */
+.v-cert .vw {
+  --paper: #F7EFDC; --ink: #2A2014; --red: #9E2A2B; --gold: #B8892E; --gold-2: #E2BF6A; --muted: #6A5B42;
+  background: #3B1F17; color: var(--ink); padding: 14px; border-radius: 4px; box-shadow: 0 30px 60px -22px #000;
+}
+.v-cert .sheet {
+  position: relative; flex: 1; min-height: 0; display: grid;
+  background: radial-gradient(120% 90% at 50% 40%, #FBF5E6, var(--paper) 60%, #EADBB8);
+  outline: 2px solid var(--gold); outline-offset: -10px;
+  box-shadow: inset 0 0 0 16px var(--paper), inset 0 0 0 17px var(--gold);
+}
+.v-cert .band { position: absolute; left: 22px; right: 22px; height: 26px; background: var(--gold); pointer-events: none;
+  -webkit-mask: var(--kbach) 0 0 / 40px 26px repeat-x; mask: var(--kbach) 0 0 / 40px 26px repeat-x; }
+.v-cert .band.top { top: 26px; }
+.v-cert .band.bottom { bottom: 26px; rotate: 180deg; }
+.v-cert .split { padding: 54px 24px 54px; }
+.v-cert .media { gap: 12px; }
+.v-cert .gilt { padding: 9px; background: linear-gradient(135deg, #8A6420, #E2BF6A 30%, #9B7228 55%, #E8C977 80%, #7E5A1C); box-shadow: 0 10px 20px -10px #000a; }
+.v-cert .zoom { aspect-ratio: 4 / 3; background: #2A2014; box-shadow: inset 0 0 0 2px #5A4118; }
+.v-cert .plate { align-self: center; padding: 4px 14px; background: linear-gradient(#E9CD86, #B8892E); color: #2A2014; font: 600 italic 15px/1.3 var(--font-serif); box-shadow: 0 1px 2px #0005; }
+.v-cert .thumbs img { border: 3px solid var(--gold); opacity: .6; }
+.v-cert .thumbs [aria-current="true"] img { opacity: 1; box-shadow: 0 0 0 2px var(--red); }
+.v-cert .copy { text-align: center; padding-top: 8px; }
+.v-cert .kh { font: 400 24px/1.8 var(--font-moul); color: var(--red); }
+.v-cert .cert-en { font: 600 13px/1 var(--font-serif); letter-spacing: .38em; text-transform: uppercase; color: var(--muted); }
+.v-cert .presented { margin-top: 16px; font: italic 400 17px/1.4 var(--font-serif); color: var(--muted); }
+.v-cert .names { margin-top: 6px; display: grid; gap: 2px; }
+.v-cert .names li { font: 600 italic 25px/1.35 var(--font-serif); border-bottom: 1px dotted #6A5B4288; padding: 0 20px; justify-self: center; }
+.v-cert .place {
+  margin-top: 16px; font: 52px/1 var(--font-poster); text-transform: uppercase;
+  background: linear-gradient(180deg, #F2D78A, #B8892E 55%, #8A6420); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(1px 1px 0 #5A4118);
+}
+.v-cert .event { margin-top: 6px; font: 800 20px/1.25 var(--font-serif); text-transform: uppercase; letter-spacing: .04em; text-wrap: balance; }
+.v-cert .org { margin-top: 6px; font: 400 15px/1.4 var(--font-serif); color: var(--muted); }
+.v-cert .detail { margin: 16px auto 0; max-width: 46ch; font: 400 16px/1.55 var(--font-serif); }
+.v-cert .foot { margin-top: 20px; display: flex; align-items: end; justify-content: space-between; gap: 16px; text-align: left; }
+.v-cert .advisor { border-top: 1px solid var(--ink); padding-top: 4px; min-width: 170px; }
+.v-cert .advisor b { display: block; font: 600 16px/1.3 var(--font-serif); }
+.v-cert .advisor span { font: 600 11px/1.3 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.v-cert .seal { position: relative; flex: none; width: 92px; height: 92px; }
+.v-cert .seal::before, .v-cert .seal::after { /* ribbon tails */
+  content: ""; position: absolute; top: 58px; width: 22px; height: 54px; background: linear-gradient(#B8333A, #7E1A22);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); z-index: 0;
+}
+.v-cert .seal::before { left: 22px; rotate: 18deg; }
+.v-cert .seal::after { right: 22px; rotate: -18deg; }
+.v-cert .seal b {
+  position: relative; z-index: 1; display: grid; place-content: center; width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #D04A4F, #9E2A2B 60%, #6E1A1E);
+  box-shadow: 0 3px 6px #0006, inset 0 0 0 5px #ffffff22, inset 0 0 0 7px #00000022;
+  color: #F7E3C6; font: 26px/1 var(--font-poster); text-align: center;
+}
+.v-cert .seal b small { font: 700 11px/1.3 var(--font-khmer); }
+.v-cert .links { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.v-cert .links a { text-decoration: none; padding: 9px 16px; font: 600 15px/1 var(--font-serif); border: 1.5px solid var(--gold); color: var(--ink); background: #FBF5E6; }
+.v-cert .links a:first-child { background: var(--red); border-color: var(--red); color: #F7EFDC; }
+.v-cert .links a:hover { background: var(--gold); color: #2A2014; border-color: var(--gold); }
+.v-cert .x { position: absolute; z-index: 3; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--gold-2); color: #2A2014; font-size: 15px; box-shadow: 0 2px 4px #0006; }
+
+/* ================= 2. school notice board ================= */
+.v-board .vw {
+  --cork: #B88A57; --wood: #5E3B1F; --paper: #FFFDF6; --ink: #22242B; --red: #C8312F; --blue: #1F3FA8; --muted: #5F5A50;
+  color: var(--ink); border-radius: 6px; padding: 16px;
+  background: linear-gradient(135deg, #7A4F2B, #5E3B1F 40%, #4A2E17);
+  box-shadow: 0 30px 60px -22px #000, inset 0 0 0 2px #0004;
+}
+.v-board .cork {
+  position: relative; flex: 1; min-height: 0; display: grid; border-radius: 2px;
+  background:
+    radial-gradient(#00000022 1px, transparent 1.6px) 0 0 / 7px 7px,
+    radial-gradient(#ffffff1c 1px, transparent 1.6px) 3px 4px / 9px 9px,
+    radial-gradient(120% 100% at 30% 20%, #C99A65, var(--cork) 60%, #A27445);
+  box-shadow: inset 0 3px 10px #0007;
+}
+.v-board .pin { position: absolute; z-index: 2; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, var(--c, #C8312F) 40%, #0005 100%); box-shadow: 2px 4px 4px #0005; }
+.v-board .split { padding: 22px; gap: 10px; }
+.v-board .media { padding: 10px; }
+.v-board .print { position: relative; padding: 10px 10px 12px; background: var(--paper); box-shadow: 3px 6px 12px #0006; rotate: -1.6deg; }
+.v-board .print .pin { top: -6px; left: calc(50% - 9px); }
+.v-board .zoom { aspect-ratio: 4 / 3; background: #222; }
+.v-board .tape-cap { align-self: center; margin-top: -4px; padding: 4px 16px; background: #F1E4B5d9; rotate: 1.5deg; font: 700 22px/1.2 var(--font-hand); color: var(--ink); box-shadow: 0 1px 2px #0003; }
+.v-board .thumbs { gap: 14px; }
+.v-board .thumbs button { position: relative; padding: 4px 4px 10px; background: var(--paper); box-shadow: 2px 4px 6px #0005; rotate: var(--r, 2deg); opacity: .75; }
+.v-board .thumbs button:nth-child(2) { --r: -3deg; }
+.v-board .thumbs button[aria-current="true"] { opacity: 1; translate: 0 -3px; }
+.v-board .thumbs button::before { content: ""; position: absolute; top: -5px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, #1F3FA8 40%, #0005); }
+.v-board .copy { display: grid; gap: 16px; align-content: start; padding: 10px; }
+.v-board .notice { position: relative; background: var(--paper); padding: 22px 22px 18px; box-shadow: 3px 6px 12px #0006; rotate: .8deg; font-family: var(--font-type); }
+.v-board .notice .pin { top: 6px; left: 8px; --c: #2E7553; }
+.v-board .notice .pin.r { left: auto; right: 8px; --c: #E0A21B; }
+.v-board .notice h2 { text-align: left; padding-right: 130px; font: 400 20px/1.7 var(--font-moul); }
+.v-board .notice .en { text-align: left; font: 700 12px/1 var(--font-type); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+.v-board .notice .event { margin-top: 14px; font: 700 18px/1.35 var(--font-type); text-transform: uppercase; }
+.v-board .notice .org { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.v-board .notice .detail { margin-top: 12px; font-size: 15px; line-height: 1.55; }
+.v-board .stamp { position: absolute; right: 18px; top: 26px; padding: 6px 10px; border: 3px solid var(--red); color: var(--red); font: 700 20px/1 var(--font-type); text-transform: uppercase; letter-spacing: .08em; rotate: -9deg; opacity: .85; }
+.v-board .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.v-board .card {
+  position: relative; padding: 16px 12px 8px; box-shadow: 2px 4px 8px #0005; rotate: var(--r, -1deg);
+  background: linear-gradient(transparent 12px, #C8312F88 12px 13.5px, transparent 13.5px) , repeating-linear-gradient(transparent 0 23px, #7FA7D566 23px 24px) 0 13px, #FFFEF8;
+  font: 700 22px/24px var(--font-hand); color: var(--blue);
+}
+.v-board .card:nth-child(2) { --r: 1.2deg; } .v-board .card:nth-child(3) { --r: -.6deg; } .v-board .card:nth-child(4) { --r: 1.6deg; }
+.v-board .card small { display: block; font: 700 10px/1.3 var(--font-type); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.v-board .card .pin { top: -6px; left: calc(50% - 9px); width: 14px; height: 14px; --c: var(--pc, #C8312F); }
+.v-board .card:nth-child(2) .pin { --pc: #1F3FA8; } .v-board .card:nth-child(3) .pin { --pc: #E0A21B; } .v-board .card:nth-child(4) .pin { --pc: #2E7553; }
+.v-board .card.adv { grid-column: 1 / -1; background: #FFE36E; color: #3A2D00; }
+.v-board .pinned-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: start; }
+.v-board .clip {
+  position: relative; display: block; max-width: 240px; padding: 12px 14px; text-decoration: none; rotate: -1.8deg;
+  background: url("news-paper.webp") center / 500px auto, #EFE6D2; background-blend-mode: multiply; box-shadow: 2px 4px 8px #0005;
+  font-family: var(--font-serif);
+}
+.v-board .clip small { display: block; font: 600 10px/1.3 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+.v-board .clip b { display: block; margin-top: 6px; font: 800 18px/1.15 var(--font-serif); }
+.v-board .clip span { display: block; margin-top: 6px; font: italic 400 14px/1.3 var(--font-serif); color: var(--red); }
+.v-board .clip .pin { top: -6px; right: 14px; --c: #C8312F; }
+.v-board .sticky { position: relative; display: block; padding: 14px 16px; text-decoration: none; background: #FFE36E; color: #3A2D00; rotate: 2.4deg; box-shadow: 2px 4px 8px #0005; font: 700 23px/1.1 var(--font-hand); }
+.v-board .sticky .pin { top: -6px; left: 12px; --c: #1F3FA8; }
+.v-board .clip:hover, .v-board .sticky:hover { rotate: 0deg; }
+.v-board .x { position: absolute; z-index: 3; top: 6px; right: 6px; padding: 6px 12px 8px; border: 0; background: #FFE36E; color: #3A2D00; font: 700 20px/1 var(--font-hand); rotate: 3deg; box-shadow: 2px 3px 0 #0004; }
+
+/* ================= 3. report card (partner of the exercise book) ================= */
+.v-report .vw {
+  --cover: #1E4C9A; --page: #FBF7EC; --ink: #23315E; --pen: #1F3FA8; --red: #C8312F; --pencil: #6E6A62;
+  color: var(--ink); background: var(--cover); padding: 0 10px 10px; border-radius: 6px; box-shadow: 0 30px 60px -22px #000c;
+}
+.v-report .top { display: flex; align-items: center; gap: 12px; padding: 10px 4px; color: #F2EEDFcc; font: 700 12px/1.3 var(--font-type); letter-spacing: .14em; text-transform: uppercase; }
+.v-report .top .km { font-size: 13px; color: #F2EEDF; margin-right: 6px; }
+.v-report .x { margin-left: auto; padding: 7px 12px 9px; border: 0; background: #FFE36E; color: #3A2D00; font: 700 20px/1 var(--font-hand); rotate: 2.5deg; box-shadow: 2px 3px 0 #0003; text-transform: none; letter-spacing: 0; }
+.v-report .split { background: var(--page); border-radius: 3px; position: relative; box-shadow: 2px 2px 0 #E9E2CF, 4px 4px 0 #DCD3BC, 6px 6px 0 #CFC5AA; }
+@media (min-width: 840px) {
+  .v-report .split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 46px; translate: -50% 0; pointer-events: none; z-index: 2; background: linear-gradient(90deg, #0000, #00000014 40%, #0000002e 50%, #00000014 60%, #0000); }
+}
+.v-report .media { justify-content: flex-start; padding: 24px 30px;
+  background: linear-gradient(#5AA3A033 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, #5AA3A033 1px, transparent 1px) 0 0 / 18px 18px; }
+.v-report .pencil { margin: 0; font: 700 21px/1.1 var(--font-hand); color: var(--pencil); }
+.v-report .pencil .km { font-size: 13px; font-weight: 600; }
+.v-report .photo { position: relative; margin-top: 8px; padding: 9px; background: #fff; box-shadow: 0 8px 16px -8px #0007; rotate: -1.4deg; }
+.v-report .photo.tilt { rotate: 1deg; }
+.v-report .tape { position: absolute; z-index: 1; top: -11px; width: 86px; height: 24px; background: #F3E3A6c4; }
+.v-report .tape.a { left: -20px; rotate: -33deg; } .v-report .tape.b { right: -20px; rotate: 31deg; }
+.v-report .zoom { aspect-ratio: 4 / 3; background: #1a2238; }
+.v-report .cap { margin: 0; font: 700 24px/1.1 var(--font-hand); color: var(--pen); }
+.v-report .cap small { display: block; font: 700 17px/1.2 var(--font-hand); color: var(--red); }
+.v-report .ctrl { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.v-report .turn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; background: var(--page); color: var(--pen); border: 2.5px solid currentColor; border-radius: 52% 47% 55% 45% / 47% 54% 46% 53%; box-shadow: 2px 3px 0 #23315E33; rotate: -4deg; }
+.v-report .turn.next { rotate: 3deg; background: var(--pen); color: var(--page); border-color: var(--pen); }
+.v-report .turn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.v-report .nums { display: flex; gap: 4px; }
+.v-report .nums button { position: relative; width: 28px; height: 28px; padding: 0; border: 0; background: none; font: 700 19px/28px var(--font-hand); color: var(--pencil); }
+.v-report .nums button[aria-current="true"] { color: var(--red); }
+.v-report .nums button[aria-current="true"]::after { content: ""; position: absolute; inset: 1px; border: 2px solid var(--red); border-radius: 52% 46% 55% 44% / 48% 55% 45% 52%; rotate: -12deg; }
+.v-report .copy { padding: 24px 28px; }
+.v-report .head { text-align: center; padding-bottom: 10px; border-bottom: 3px double var(--ink); }
+.v-report .head h2 { font: 400 20px/1.8 var(--font-moul); }
+.v-report .head p { font: 700 12px/1 var(--font-type); letter-spacing: .3em; text-transform: uppercase; color: var(--pencil); }
+.v-report table { width: 100%; border-collapse: collapse; margin-top: 14px; font: 400 15px/1.45 var(--font-sans); color: var(--ink); }
+.v-report th, .v-report td { text-align: left; padding: 6px 8px; border: 1px solid #23315E55; vertical-align: top; }
+.v-report th { width: 34%; font: 700 11px/1.4 var(--font-type); letter-spacing: .12em; text-transform: uppercase; color: var(--pencil); background: #23315E0a; }
+.v-report th .km { display: block; font-size: 12px; color: var(--ink); }
+.v-report td.hand { font: 700 22px/1.2 var(--font-hand); color: var(--pen); }
+.v-report td.rank-cell { padding: 10px 8px; }
+.v-report .rank {
+  width: 96px; height: 96px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  border: 3px solid var(--red); outline: 1.5px solid var(--red); outline-offset: -8px; color: var(--red); rotate: -12deg;
+}
+.v-report .rank b { font: 700 40px/0.85 var(--font-hand); }
+.v-report .rank small { font: 700 11px/1.3 var(--font-khmer); }
+.v-report h4 { margin-top: 20px; display: flex; gap: 10px; align-items: baseline; font: 700 25px/1 var(--font-hand); color: var(--red); }
+.v-report h4 .km { font-size: 13px; font-weight: 600; color: var(--pencil); }
+.v-report .register td:first-child { width: 42px; text-align: center; font: 700 14px/1.6 var(--font-type); color: var(--pencil); }
+.v-report .register td.hand { font-size: 23px; }
+.v-report .register td:last-child { width: 46px; text-align: center; font: 700 24px/1 var(--font-hand); color: var(--red); }
+.v-report .comment { margin-top: 10px; padding: 10px 14px; border-left: 3px solid var(--red); background: #C8312F0d; font: 700 21px/1.3 var(--font-hand); color: var(--red); }
+.v-report .links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; }
+.v-report .links a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; text-decoration: none; border: 2.5px solid var(--pen); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; font: 700 22px/1 var(--font-hand); color: var(--pen); background: var(--page); }
+.v-report .links a:first-child { background: var(--pen); color: var(--page); }
+
+/* ================= 4. old photo album ================= */
+.v-album .vw {
+  --page: #1C1A18; --white: #F2EDE2; --muted: #B9B1A2; --red: #E07A6A; --gold: #CBA35C;
+  background: #3A2A20; padding: 12px; border-radius: 6px; color: var(--white); box-shadow: 0 30px 60px -22px #000;
+}
+.v-album .leaf { position: relative; flex: 1; min-height: 0; display: grid; border-radius: 2px;
+  background: radial-gradient(#ffffff08 1px, transparent 1.5px) 0 0 / 5px 5px, radial-gradient(130% 100% at 50% 30%, #262321, var(--page)); box-shadow: inset 0 0 40px #000a; }
+@media (min-width: 840px) {
+  .v-album .leaf::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 30px; translate: -50% 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #0000, #000a 50%, #0000); }
+}
+.v-album .split { padding: 10px; }
+.v-album .media { padding: 26px; }
+.v-album .mounted { position: relative; padding: 8px; background: #EFE8D8; rotate: -1.2deg; box-shadow: 0 8px 16px #000c; }
+.v-album .mounted.tilt { rotate: 1.4deg; }
+.v-album .mounted .zoom { aspect-ratio: 4 / 3; background: #111; }
+.v-album .mounted .zoom img { filter: sepia(.18) saturate(.92); }
+.v-album .corner { position: absolute; z-index: 1; width: 30px; height: 30px; background: #111; box-shadow: 0 1px 2px #0008; }
+.v-album .corner:nth-of-type(1) { top: -6px; left: -6px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.v-album .corner:nth-of-type(2) { top: -6px; right: -6px; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.v-album .corner:nth-of-type(3) { bottom: -6px; left: -6px; clip-path: polygon(0 0, 0 100%, 100% 100%); }
+.v-album .corner:nth-of-type(4) { bottom: -6px; right: -6px; clip-path: polygon(100% 0, 0 100%, 100% 100%); }
+.v-album .cap { margin: 4px 0 0; text-align: center; font: 700 26px/1.1 var(--font-hand); color: var(--white); }
+.v-album .cap small { display: block; font: 700 18px/1.2 var(--font-hand); color: var(--gold); }
+.v-album .thumbs img { border: 3px solid #EFE8D8; opacity: .5; }
+.v-album .thumbs [aria-current="true"] img { opacity: 1; }
+.v-album .copy { padding: 26px 28px; }
+.v-album .date { font: 700 26px/1 var(--font-hand); color: var(--gold); }
+.v-album .clipping {
+  margin-top: 14px; padding: 16px 18px; rotate: .8deg; color: #1B1813;
+  background: url("news-paper.webp") center / 700px auto, #EFE6D2; background-blend-mode: multiply; box-shadow: 0 8px 16px #000b;
+  font-family: var(--font-serif);
+}
+.v-album .clipping small { display: block; font: 600 10px/1.3 var(--font-serif); letter-spacing: .24em; text-transform: uppercase; border-bottom: 3px double #1B1813; padding-bottom: 6px; color: #5C5446; }
+.v-album .clipping h2 { margin-top: 10px; font: 800 26px/1.05 var(--font-serif); text-transform: uppercase; text-wrap: balance; }
+.v-album .clipping .place { display: inline-block; margin-top: 8px; font: 600 italic 17px/1.3 var(--font-serif); color: #9E2A2B; }
+.v-album .clipping p { margin-top: 10px; font-size: 15.5px; line-height: 1.5; text-align: justify; hyphens: auto; }
+.v-album .clipping .org { font-size: 13px; color: #5C5446; text-align: left; }
+.v-album .glue { position: relative; }
+.v-album .glue::before { content: ""; position: absolute; top: -6px; left: 50%; width: 80px; height: 20px; translate: -50% 0; rotate: -3deg; background: #F1E4B5aa; z-index: 1; }
+.v-album .pen { margin-top: 22px; font: 700 23px/1.35 var(--font-hand); color: var(--white); }
+.v-album .pen ul { margin-top: 6px; columns: 2 160px; }
+.v-album .pen li::before { content: "♡ "; color: var(--red); }
+.v-album .pen .adv { margin-top: 8px; color: var(--muted); }
+.v-album .links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; }
+.v-album .links a { text-decoration: none; padding: 8px 14px; border: 1.5px solid var(--white); font: 700 21px/1 var(--font-hand); color: var(--white); border-radius: 3px; }
+.v-album .links a:first-child { background: var(--white); color: #1C1A18; }
+.v-album .links a:hover { border-color: var(--gold); background: var(--gold); color: #1C1A18; }
+.v-album .x { position: absolute; z-index: 3; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--white); background: #1C1A18; color: var(--white); }
+
+/* ---------- enlarged photo ---------- */
+.lightbox { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 70px max(80px, env(safe-area-inset-right, 0px)) 40px max(80px, env(safe-area-inset-left, 0px)); background: #0B1430d9; backdrop-filter: blur(3px); }
+.lightbox figure { margin: 0; padding: 10px 10px 8px; background: #fff; box-shadow: 0 24px 50px -16px #000; max-width: 100%; }
+.lightbox img { display: block; max-width: 100%; max-height: calc(100dvh - 180px); object-fit: contain; }
+.lightbox figcaption { padding-top: 6px; font: 700 24px/1.1 var(--font-hand); color: #1F3FA8; }
+.lightbox figcaption small { margin-right: 10px; color: #C8312F; font-size: 19px; }
+.lightbox .lb-x { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); padding: 7px 12px 9px; border: 0; background: #FFE36E; color: #3A2D00; font: 700 20px/1 var(--font-hand); cursor: pointer; }
+.lightbox .lb-turn { position: fixed; top: 50%; translate: 0 -50%; width: 52px; height: 52px; border-radius: 50%; border: 2.5px solid #FBF7EC; background: #1F3FA8; color: #FBF7EC; font-size: 22px; cursor: pointer; }
+.lightbox .lb-prev { left: max(16px, env(safe-area-inset-left, 0px)); background: #FBF7EC; color: #1F3FA8; }
+.lightbox .lb-next { right: max(16px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 600px) {
+  .lightbox { padding: 64px 12px 90px; }
+  .lightbox .lb-turn { top: auto; bottom: 20px; translate: none; }
+  .lightbox .lb-prev { left: calc(50% - 64px); } .lightbox .lb-next { right: calc(50% - 64px); }
+}
+
+@media (max-width: 560px) {
+  .v-cert .place { font-size: 40px; }
+  .v-cert .names li { font-size: 21px; }
+  .v-report .rank { width: 80px; height: 80px; }
+  .v-report .rank b { font-size: 30px; }
+  .v-report .copy { padding: 20px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .vw *, .vw *::before { transition: none !important; } }
+</style>
+
+<main class="page">
+  <header>
+    <span class="eyebrow">Study · Award viewer</span>
+    <h1>Award window</h1>
+    <p>The window that opens from the 1st Place award card. Pick a design to compare. Click a photo to see it big; arrow keys change photos.</p>
+  </header>
+  <div class="switch" role="group" aria-label="Design" id="switch"></div>
+  <p class="note" id="note"></p>
+  <section class="stage" id="stage"></section>
+</main>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged photo">
+  <figure><img id="lb-img" alt=""><figcaption><small id="lb-count"></small><span id="lb-cap"></span></figcaption></figure>
+  <button type="button" class="lb-turn lb-prev" id="lb-prev" aria-label="Previous photo">←</button>
+  <button type="button" class="lb-turn lb-next" id="lb-next" aria-label="Next photo">→</button>
+  <button type="button" class="lb-x" id="lb-x">close ✕</button>
+</div>
+
+<script>
+const A = {
+  title: "1st Place",
+  event: "AI Expert System & Innovation 2026",
+  project: "Diabetes Expert System",
+  org: "Norton University · Department of Computer Studies",
+  date: "September 26, 2026",
+  dateKm: "២៦ កញ្ញា ២០២៦",
+  detail: "Our team of four won first place with the Diabetes Expert System, a bilingual decision-support system that explains every diagnosis it gives. Ten student teams presented AI projects, and five made it to the final round.",
+  team: ["Sao Kuntisa", "Sary Danish", "Chan Chungchhay", "Chheng Vichea"],
+  advisor: "Prof. Sek Socheat",
+  photos: [
+    ["awards/ai-expert-2026-award.jpg", "Receiving the award"],
+    ["awards/ai-expert-2026-pitch.jpg", "Presenting to the judges"],
+    ["awards/ai-expert-2026-certificate-scan.jpg", "Certificate of Achievement"],
+  ],
+  press: ["Read on BTV News", "https://www.btv.com.kh/article/116019"],
+};
+const ZOOM = `<span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg></span>`;
+const zoomBtn = `<button type="button" class="zoom" data-r="zoom"><img data-r="shot" alt="">${ZOOM}</button>`;
+const thumbs = `<div class="thumbs" data-r="thumbs"></div>`;
+const links = (a = "↗", b = "↓") => `<a href="${A.press[1]}" target="_blank" rel="noreferrer">${A.press[0]} ${a}</a><a href="#see-project" data-r="see">See the project ${b}</a>`;
+const arrow = (back) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${back ? "M19 12.5 C 14 12, 9 11.6, 5.5 12.2 M10.5 6.5 C 8.5 8.6, 6.8 10.4, 5 12.2 C 6.9 14, 8.6 15.6, 10.6 17.6" : "M5 11.6 C 10 12, 15 12.4, 18.5 11.8 M13.5 6.4 C 15.5 8.5, 17.2 10.2, 19 11.8 C 17.1 13.6, 15.4 15.4, 13.4 17.5"}"/></svg>`;
+const KBACH = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="40"><rect width="64" height="40" fill="#fff"/><path d="M27 33C27 26 30 22 32 19C34 22 37 26 37 33ZM-5 33C-5 26 -2 22 0 19C2 22 5 26 5 33ZM59 33C59 26 62 22 64 19C66 22 69 26 69 33Z" fill="#000"/></mask></defs><path d="M0 0L64 0L64 5L0 5ZM0 35L64 35L64 40L0 40ZM0 8L64 8L64 10L0 10ZM18 33C18 22 26 18 32 11C38 18 46 22 46 33ZM-14 33C-14 22 -6 18 0 11C6 18 14 22 14 33ZM50 33C50 22 58 18 64 11C70 18 78 22 78 33ZM13 20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM45 20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z" fill="#000" mask="url(#m)"/></svg>')}")`;
+document.documentElement.style.setProperty("--kbach", KBACH);
+
+const V = {
+  current: {
+    name: "Current", sub: "On the site now",
+    note: "The neobrutal window on the site today, for reference.",
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><p class="lab">Award_viewer // ${A.event}</p><button type="button" class="x" data-r="close" aria-label="Close">✕</button></div>
+  <div class="split">
+    <div class="media">
+      <div class="row"><span class="lab count" data-r="count"></span><span class="lab" data-r="cap"></span></div>
+      ${zoomBtn}
+      <div class="ctrl"><button type="button" class="lab" data-r="prev">← Prev</button><button type="button" class="lab" data-r="next">Next →</button></div>
+    </div>
+    <article class="copy">
+      <span class="lab place">🏆 ${A.title}</span>
+      <h2 id="vt">${A.event}</h2>
+      <p class="lab org">${A.org} · ${A.date}</p>
+      <p class="detail">${A.detail}</p>
+      <h4 class="lab">Team</h4><ul class="team">${A.team.map((t) => `<li>${t}</li>`).join("")}</ul>
+      <h4 class="lab">Advisor</h4><p class="adv">${A.advisor}</p>
+      <div class="links">${links()}</div>
+    </article>
+  </div>
+</div>`,
+  },
+
+  cert: {
+    name: "Certificate", sub: "Certificate of merit",
+    note: "The window is a certificate of merit: kbach ornament bands, the team's names on dotted lines, 1st Place in gold, a red seal with ribbon. Photos hang in a gilt frame with a brass name plate.",
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <button type="button" class="x" data-r="close" aria-label="Close">✕</button>
+  <div class="sheet">
+    <i class="band top" aria-hidden="true"></i><i class="band bottom" aria-hidden="true"></i>
+    <div class="split">
+      <article class="copy">
+        <p class="kh">ប័ណ្ណសរសើរ</p>
+        <p class="cert-en">Certificate of Merit</p>
+        <p class="presented">proudly awarded to the team</p>
+        <ul class="names">${A.team.map((t) => `<li>${t}</li>`).join("")}</ul>
+        <h2 class="place" id="vt">${A.title}</h2>
+        <p class="event">${A.event}</p>
+        <p class="org">${A.org}<br>${A.date} · <span class="km">${A.dateKm}</span></p>
+        <p class="detail">${A.detail}</p>
+        <div class="foot">
+          <div class="advisor"><b>${A.advisor}</b><span>Advisor</span></div>
+          <div class="seal" aria-hidden="true"><b>1st<small>លេខ ១</small></b></div>
+        </div>
+        <div class="links">${links()}</div>
+      </article>
+      <div class="media">
+        <div class="gilt">${zoomBtn}</div>
+        <p class="plate"><span data-r="cap"></span></p>
+        ${thumbs}
+      </div>
+    </div>
+  </div>
+</div>`,
+  },
+
+  board: {
+    name: "Notice board", sub: "School cork board",
+    note: "The school notice board: a typed announcement with a 1ST PLACE stamp, photos pinned on with pushpins, the team on index cards, the BTV story as a newspaper clipping and the project link on a sticky note.",
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <button type="button" class="x" data-r="close" aria-label="Close">close ✕</button>
+  <div class="cork">
+    <div class="split">
+      <div class="media">
+        <div class="print"><i class="pin"></i>${zoomBtn}</div>
+        <p class="tape-cap" data-r="cap"></p>
+        ${thumbs}
+      </div>
+      <article class="copy">
+        <div class="notice"><i class="pin"></i><i class="pin r"></i>
+          <h2 id="vt">សេចក្តីជូនដំណឹង</h2>
+          <p class="en">Announcement</p>
+          <span class="stamp">${A.title}</span>
+          <p class="event">${A.event}</p>
+          <p class="org">${A.org} · ${A.date}</p>
+          <p class="detail">${A.detail}</p>
+        </div>
+        <ul class="cards">${A.team.map((t, i) => `<li class="card"><i class="pin"></i><small>Team · ${i + 1}</small>${t}</li>`).join("")}
+          <li class="card adv"><i class="pin"></i><small>Advisor</small>${A.advisor}</li></ul>
+        <div class="pinned-links">
+          <a class="clip" href="${A.press[1]}" target="_blank" rel="noreferrer"><i class="pin"></i><small>BTV News</small><b>${A.event}</b><span>Read the story ↗</span></a>
+          <a class="sticky" href="#see-project" data-r="see"><i class="pin"></i>See the project ↓</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</div>`,
+  },
+
+  report: {
+    name: "Report card", sub: "Partner of the exercise book",
+    note: "A school report card in the same blue booklet as the project exercise book: photos taped on the grid page, the award as a report with a red RANK 1 stamp, the team as a class register.",
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <div class="top"><span><span class="km">ប័ណ្ណតាមដាន</span>Report card · Award</span><button type="button" class="x" data-r="close" aria-label="Close">close ✕</button></div>
+  <div class="split">
+    <div class="media">
+      <p class="pencil">Photos <span class="km">· រូបថត</span></p>
+      <div class="photo" data-r="photo"><i class="tape a"></i><i class="tape b"></i>${zoomBtn}</div>
+      <p class="cap"><small data-r="count"></small><span data-r="cap"></span></p>
+      <div class="ctrl"><button type="button" class="turn" data-r="prev" aria-label="Previous photo">${arrow(true)}</button><div class="nums" data-r="nums"></div><button type="button" class="turn next" data-r="next" aria-label="Next photo">${arrow()}</button></div>
+    </div>
+    <article class="copy">
+      <div class="head"><h2 id="vt">ប័ណ្ណតាមដានការសិក្សា</h2><p>Student report card</p></div>
+      <table>
+        <tr><th><span class="km">ចំណាត់ថ្នាក់</span>Rank</th><td class="rank-cell"><div class="rank" aria-label="Rank: first"><b>1st</b><small>ចំណាត់ថ្នាក់ទី១</small></div></td></tr>
+        <tr><th><span class="km">ការប្រកួត</span>Event</th><td class="hand">${A.event}</td></tr>
+        <tr><th><span class="km">គម្រោង</span>Project</th><td class="hand">${A.project}</td></tr>
+        <tr><th><span class="km">ទីកន្លែង</span>Held at</th><td>${A.org}</td></tr>
+        <tr><th><span class="km">កាលបរិច្ឆេទ</span>Date</th><td>${A.date}</td></tr>
+        <tr><th><span class="km">គ្រូណែនាំ</span>Advisor</th><td class="hand">${A.advisor}</td></tr>
+      </table>
+      <h4>Class register <span class="km">បញ្ជីក្រុម</span></h4>
+      <table class="register">${A.team.map((t, i) => `<tr><td>${String(i + 1).padStart(2, "0")}</td><td class="hand">${t}</td><td>✓</td></tr>`).join("")}</table>
+      <h4>Teacher's comment <span class="km">មតិគ្រូ</span></h4>
+      <p class="comment">${A.detail}</p>
+      <div class="links">${links()}</div>
+    </article>
+  </div>
+</div>`,
+  },
+
+  album: {
+    name: "Photo album", sub: "Memory of the day",
+    note: "An old black-page photo album: photos held by photo corners, captions in white pen, the story glued in as a newspaper clipping, the team written underneath.",
+    html: () => `
+<div class="vw" role="dialog" aria-labelledby="vt">
+  <button type="button" class="x" data-r="close" aria-label="Close">✕</button>
+  <div class="leaf">
+    <div class="split">
+      <div class="media">
+        <div class="mounted" data-r="photo"><i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>${zoomBtn}</div>
+        <p class="cap"><small data-r="count"></small><span data-r="cap"></span></p>
+        ${thumbs}
+      </div>
+      <article class="copy">
+        <p class="date">${A.date}</p>
+        <div class="glue"><div class="clipping">
+          <small>${A.org}</small>
+          <h2 id="vt">${A.event}</h2>
+          <span class="place">${A.title} · ${A.project}</span>
+          <p>${A.detail}</p>
+        </div></div>
+        <div class="pen">The team
+          <ul>${A.team.map((t) => `<li>${t}</li>`).join("")}</ul>
+          <p class="adv">with our advisor, ${A.advisor}</p>
+        </div>
+        <div class="links">${links()}</div>
+      </article>
+    </div>
+  </div>
+</div>`,
+  },
+};
+
+const stage = document.getElementById("stage");
+const lb = document.getElementById("lightbox");
+let current = "cert";
+let slide = 0;
+const q = (r) => stage.querySelectorAll(`[data-r="${r}"]`);
+
+function show(i) {
+  const n = A.photos.length;
+  slide = (i + n) % n;
+  const [src, cap] = A.photos[slide];
+  q("shot").forEach((el) => { el.src = src; el.alt = cap; });
+  q("cap").forEach((el) => (el.textContent = cap));
+  q("count").forEach((el) => (el.textContent = current === "current" ? `${slide + 1} / ${n}` : `fig. ${slide + 1} of ${n}`));
+  q("zoom").forEach((el) => el.setAttribute("aria-label", "Enlarge: " + cap));
+  q("photo").forEach((el) => el.classList.toggle("tilt", slide % 2 === 1));
+  stage.querySelectorAll("[data-i]").forEach((b) => b.setAttribute("aria-current", +b.dataset.i === slide));
+  if (!lb.hidden) fillLightbox();
+}
+function fillLightbox() {
+  const [src, cap] = A.photos[slide];
+  document.getElementById("lb-img").src = src;
+  document.getElementById("lb-img").alt = cap;
+  document.getElementById("lb-cap").textContent = cap;
+  document.getElementById("lb-count").textContent = `fig. ${slide + 1} of ${A.photos.length}`;
+}
+function openLightbox() { lb.hidden = false; fillLightbox(); document.getElementById("lb-x").focus(); }
+function closeLightbox() { lb.hidden = true; q("zoom")[0]?.focus(); }
+document.getElementById("lb-x").onclick = closeLightbox;
+document.getElementById("lb-prev").onclick = () => show(slide - 1);
+document.getElementById("lb-next").onclick = () => show(slide + 1);
+lb.onclick = (e) => { if (e.target === lb) closeLightbox(); };
+
+function render() {
+  const v = V[current];
+  stage.className = "stage v-" + current;
+  stage.innerHTML = v.html() + `<button type="button" class="reopen" id="reopen" hidden>Open award →</button>`;
+  q("thumbs").forEach((box) => A.photos.forEach(([src, cap], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.i = i; b.setAttribute("aria-label", "Show " + cap);
+    b.innerHTML = `<img src="${src}" alt="">`;
+    b.onclick = () => show(i);
+    box.append(b);
+  }));
+  q("nums").forEach((box) => A.photos.forEach(([, cap], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.dataset.i = i; b.textContent = i + 1; b.setAttribute("aria-label", "Show " + cap);
+    b.onclick = () => show(i);
+    box.append(b);
+  }));
+  q("prev").forEach((b) => (b.onclick = () => show(slide - 1)));
+  q("next").forEach((b) => (b.onclick = () => show(slide + 1)));
+  q("zoom").forEach((b) => (b.onclick = openLightbox));
+  q("see").forEach((a) => (a.onclick = (e) => { e.preventDefault(); document.getElementById("note").textContent = "On the real site this closes the window and scrolls to the Diabetes Expert System project card."; }));
+  const vw = stage.querySelector(".vw"), reopen = document.getElementById("reopen");
+  q("close").forEach((b) => (b.onclick = () => { vw.hidden = true; reopen.hidden = false; reopen.focus(); }));
+  reopen.onclick = () => { vw.hidden = false; reopen.hidden = true; };
+  document.getElementById("note").textContent = v.note;
+  show(slide);
+}
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest(".switch")) return;
+  if (e.key === "Escape" && !lb.hidden) closeLightbox();
+  if (e.key === "ArrowLeft") show(slide - 1);
+  if (e.key === "ArrowRight") show(slide + 1);
+});
+
+const sw = document.getElementById("switch");
+Object.entries(V).forEach(([key, v]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.id = "v-" + key; b.dataset.v = key;
+  b.innerHTML = `${v.name}<small>${v.sub}</small>`;
+  b.onclick = () => pick(key);
+  sw.append(b);
+});
+function pick(key) {
+  current = key;
+  sw.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === key));
+  try { localStorage.setItem("award-variant", key); } catch {}
+  render();
+}
+let saved = "cert";
+try { const s = localStorage.getItem("award-variant"); if (s && V[s]) saved = s; } catch {}
+const fromHash = location.hash.slice(1);
+pick(V[fromHash] ? fromHash : saved);
+</script>

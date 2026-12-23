@@ -1,4 +1,5 @@
 import { About } from "@/components/about";
+import { AnimatedMain } from "@/components/animated-main";
 import { Contact, Footer } from "@/components/contact";
 import { Hero } from "@/components/hero";
 import { Intro } from "@/components/intro";
@@ -16,7 +17,7 @@ export default function Home() {
       </a>
       <Intro />
       <Nav />
-      <main>
+      <AnimatedMain>
         <Hero />
         <Ticker />
         <About />
@@ -24,7 +25,7 @@ export default function Home() {
         <Skills />
         <Work />
         <Contact />
-      </main>
+      </AnimatedMain>
       <Footer />
     </>
   );

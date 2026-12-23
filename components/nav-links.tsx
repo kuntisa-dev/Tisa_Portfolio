@@ -35,10 +35,15 @@ export function NavLinks({ variant }: { variant: "desktop" | "mobile" }) {
   const [active, setActive] = useState("#top");
 
   useEffect(() => {
+    // Both menus are mounted, but only the visible one needs section offsets.
+    const desktop = matchMedia("(min-width: 48rem)");
     let frame = 0;
     const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setActive(currentLink()));
+      if (frame || desktop.matches !== (variant === "desktop")) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setActive(currentLink());
+      });
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -48,29 +53,18 @@ export function NavLinks({ variant }: { variant: "desktop" | "mobile" }) {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [variant]);
 
   const base =
     variant === "desktop"
-      ? "label block border-[2px] px-3 py-2 transition-colors duration-150"
-      : "label block border-[2px] px-1.5 py-1 text-[11px] transition-colors duration-150 min-[375px]:px-2 min-[375px]:text-[12px]";
+      ? "ticket-link label block px-3 py-2"
+      : "ticket-link label block px-1.5 py-1 text-[11px] min-[375px]:px-2 min-[375px]:text-[12px]";
 
-  return links.map((l) => {
-    const on = active === l.href;
-    return (
-      <li key={l.href}>
-        <a
-          href={l.href}
-          aria-current={on ? "location" : undefined}
-          className={`${base} ${
-            on
-              ? "border-ink bg-yellow text-on-accent shadow-[2px_2px_0_var(--ink)]"
-              : "border-transparent hover:border-ink hover:bg-yellow hover:text-on-accent"
-          }`}
-        >
-          {l.label}
-        </a>
-      </li>
-    );
-  });
+  return links.map((l) => (
+    <li key={l.href}>
+      <a href={l.href} aria-current={active === l.href ? "location" : undefined} className={base}>
+        {l.label}
+      </a>
+    </li>
+  ));
 }

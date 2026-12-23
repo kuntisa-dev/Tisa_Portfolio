@@ -1,4 +1,5 @@
 import { projects } from "@/lib/content";
+import { BridgePrint, EdgeCutout, FlagSticker, PhotoBackdrop } from "./khmer-decor";
 import { ProjectGallery } from "./project-gallery";
 import { SectionTitle } from "./section-title";
 
@@ -12,8 +13,11 @@ export function Trophy({ size = 18 }: { size?: number }) {
 
 export function Work() {
   return (
-    <section id="work" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
-      <SectionTitle index="04" en="Selected Work" km="ស្នាដៃ" accent="yellow" />
+    <section id="work" className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
+      <PhotoBackdrop photo="carvedWall" />
+      <EdgeCutout photo="preahVihear" side="right" />
+      <BridgePrint className="top-[105px] right-6" />
+      <SectionTitle index="04" en="Selected Work" km="ស្នាដៃ" accent="yellow" sticker={<FlagSticker />} />
       <ProjectGallery projects={projects} />
     </section>
   );

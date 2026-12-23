@@ -1,0 +1,388 @@
+<title>Ticket Study</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@500;700&family=Kantumruy+Pro:wght@500;700&family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Layout: the intro's start screen in miniature, one ticket centred on the dotted page, a short changelog below. */
+:root {
+  --bg: #FFF6E5;
+  --surface: #FFFFFF;
+  --fg: #111111;
+  --muted: #4A4540;
+  --line: #1111111f;
+  --accent: #2B4C8C;
+  --dots: #11111118;
+  --font-display: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-khmer: "Kantumruy Pro", "Space Grotesk", system-ui, sans-serif;
+  /* the ticket is printed card: same colours in both themes */
+  --card: #ECE0C3;
+  --ink: #1F2A44;
+  --red: #A3283A;
+  --guilloche: #3E7F78;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141414; --surface: #1F1F1F; --fg: #FFF6E5; --muted: #BDB5A8; --line: #FFF6E51f; --accent: #8FB0F0; --dots: #FFF6E512; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141414; --surface: #1F1F1F; --fg: #FFF6E5; --muted: #BDB5A8; --line: #FFF6E51f; --accent: #8FB0F0; --dots: #FFF6E512; color-scheme: dark;
+}
+body {
+  background: radial-gradient(var(--dots) 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  gap: 28px;
+}
+header { display: grid; gap: 8px; max-width: 62ch; }
+.eyebrow { font: 700 12px/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 0; font-family: var(--font-display); font-size: clamp(34px, 6vw, 56px); line-height: 1; }
+header p { margin: 0; color: var(--muted); }
+
+.stage { display: grid; justify-items: center; gap: 18px; padding-block: 28px 8px; overflow: clip; }
+.hint { font: 700 12px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.hint kbd { font: inherit; border: 2px solid var(--fg); padding: 3px 6px; color: var(--fg); background: var(--surface); }
+.btn {
+  font: 700 13px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+  padding: 11px 14px; border: 2px solid var(--fg); background: var(--surface); color: var(--fg);
+  box-shadow: 3px 3px 0 var(--fg); cursor: pointer;
+}
+.btn:active { translate: 3px 3px; box-shadow: none; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.after { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; min-height: 46px; }
+.after p { margin: 0; color: var(--muted); }
+
+/* ---------------- the ticket ---------------- */
+.tk-wrap {
+  --rx: 0deg; --ry: 0deg; --sx: 50%; --sy: 50%;
+  width: 100%;
+  max-width: 780px;
+  container-type: inline-size;
+  transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(.2,.7,.3,1);
+  rotate: -1.2deg;
+}
+.tk {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  aspect-ratio: 2.75 / 1;
+  cursor: pointer;
+  /* thin card on the page: a tight contact shadow and a soft one */
+  filter:
+    drop-shadow(0 1px 0.6px rgb(40 25 5 / 0.4))
+    drop-shadow(0 8px 14px rgb(40 25 5 / 0.18))
+    drop-shadow(0 22px 30px rgb(40 25 5 / 0.12));
+}
+@container (max-width: 560px) { .tk { aspect-ratio: 1.8 / 1; } }
+.tk:focus-visible { outline: 3px solid var(--accent); outline-offset: 8px; }
+
+/* both pieces: card stock with the scanned paper's fibres through it, faded towards the edges */
+.tk-main, .tk-stub {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(120 80 30 / 0.18) 100%),
+    radial-gradient(ellipse at 8% 12%, rgb(140 95 40 / 0.16), transparent 40%),
+    url("news-paper.webp") center top / 100% auto,
+    var(--card);
+  background-blend-mode: normal, normal, multiply, normal;
+  color: var(--ink);
+}
+/* main part: a round notch on the left, half holes down its right edge, and the conductor's punch (grows from 0) */
+.tk-main {
+  --pr: 0px; --px: 82%; --py: 70%;
+  flex: 1;
+  border-radius: 7px 0 0 7px;
+  mask:
+    radial-gradient(circle 3.4cqw at 0 50%, #0000 98%, #000),
+    radial-gradient(circle 0.62cqw at 100% 50%, #0000 88%, #000) 0 0 / 100% 2.1cqw repeat-y,
+    radial-gradient(circle var(--pr) at var(--px) var(--py), #0000 96%, #000);
+  mask-composite: intersect;
+  padding: 3.8cqw 4.4cqw 3.2cqw 6.4cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tk-stub {
+  width: 19%;
+  border-radius: 0 7px 7px 0;
+  mask:
+    radial-gradient(circle 3.4cqw at 100% 50%, #0000 98%, #000),
+    radial-gradient(circle 0.62cqw at 0 50%, #0000 88%, #000) 0 0 / 100% 2.1cqw repeat-y;
+  mask-composite: intersect;
+  display: grid;
+  place-items: center;
+}
+/* security print: fine interlaced waves, like a banknote */
+.tk-guilloche { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.28; }
+.tk-guilloche path { fill: none; stroke: var(--guilloche); stroke-width: 0.7; vector-effect: non-scaling-stroke; }
+
+.tk-row {
+  position: relative;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw;
+  font: 700 clamp(8.5px, 1.55cqw, 12.5px)/1.25 var(--font-mono);
+  text-transform: uppercase; letter-spacing: 0.12em;
+}
+.tk-row b { color: var(--red); font-weight: 700; }
+.tk-row [lang="km"] { font-family: var(--font-khmer); letter-spacing: 0; text-transform: none; }
+.tk-rule { position: relative; border: 0; border-top: 2px dashed rgb(31 42 68 / 0.45); margin: 1.4cqw 0 0; }
+.tk-title { position: relative; text-align: center; display: grid; gap: 0.6cqw; }
+.tk-title strong { white-space: nowrap; font: 400 clamp(20px, 5.5cqw, 44px)/0.95 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
+.tk-title span { font: 500 clamp(13px, 2.5cqw, 20px)/1.4 var(--font-khmer); }
+/* serial number from a numbering machine: red, a touch crooked, a little heavy on one side */
+.tk-serial { color: var(--red); font: 700 clamp(10px, 1.9cqw, 15px)/1 var(--font-mono); letter-spacing: 0.18em; rotate: -1.5deg; text-shadow: 0.5px 0 0 var(--red); }
+@container (max-width: 560px) {
+  .tk-hide-sm { display: none; }
+  .tk-main { padding-top: 5cqw; padding-bottom: 4.4cqw; }
+}
+
+.tk-stub-inner {
+  position: relative;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  display: flex; align-items: center; gap: 1.2cqw;
+  font: 700 clamp(7.5px, 1.25cqw, 10.5px)/1.2 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase;
+}
+.tk-stub-inner .tk-serial { rotate: none; font-size: clamp(9px, 1.7cqw, 14px); letter-spacing: 0.1em; }
+.tk-stub-inner [lang="km"] { font-family: var(--font-khmer); letter-spacing: 0; font-size: clamp(9px, 1.6cqw, 13px); }
+
+/* the VALID date stamp, in uneven red ink */
+.tk-postmark {
+  position: absolute; z-index: 2;
+  right: 3%; top: 27%;
+  width: 16%;
+  rotate: 14deg;
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+  pointer-events: none;
+}
+/* light catching the card as it tilts */
+.tk-sheen {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+  background: radial-gradient(circle at var(--sx) var(--sy), rgb(255 250 235 / 0.5), transparent 45%);
+  mix-blend-mode: soft-light;
+}
+.tk-wrap.is-tilting .tk-sheen { opacity: 1; }
+/* the punched-out disc of card, which drops when the conductor punches */
+.tk-chad {
+  position: absolute; z-index: 3; pointer-events: none;
+  width: 2.4cqw; aspect-ratio: 1; border-radius: 50%;
+  translate: -50% -50%;
+  background: url("news-paper.webp") center / 400% , var(--card);
+  background-blend-mode: multiply;
+  box-shadow: 0 1px 1.5px rgb(0 0 0 / 0.35);
+  opacity: 0;
+}
+
+.notes { border-top: 2px solid var(--fg); }
+.notes h2 { margin: 16px 0 4px; font: 700 13px/1.2 var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+.notes ul { list-style: none; margin: 0; padding: 0; display: grid; column-gap: 32px; }
+@media (min-width: 860px) { .notes ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.notes li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.notes b { font: 700 12px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; padding-top: 2px; }
+.notes span { color: var(--muted); }
+@media (max-width: 480px) { .notes li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+@media (prefers-reduced-motion: reduce) { .tk-wrap { transition: none; } }
+</style>
+
+<main class="page">
+  <header>
+    <span class="eyebrow">Intro screen · prototype</span>
+    <h1>Ticket Study</h1>
+    <p>The intro's "Start the journey" ticket, printed and worn like a real railway ticket. Click it, or focus it and press Enter: the conductor punches it and tears off the stub. On the site, the train trip starts there.</p>
+  </header>
+
+  <section class="stage">
+    <div class="tk-wrap" id="wrap">
+      <button type="button" class="tk" id="ticket" aria-label="Start the journey">
+        <span class="tk-main" id="main">
+          <svg class="tk-guilloche" id="g-main" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <span class="tk-row">
+            <span>Admit one</span>
+            <b class="tk-hide-sm">Tisa Express · <span lang="km">ភ្នំពេញ → សៀមរាប</span></b>
+            <span>2nd class · <span lang="km">ថ្នាក់ទី២</span></span>
+          </span>
+          <hr class="tk-rule">
+          <span class="tk-title">
+            <strong>Start the journey</strong>
+            <span lang="km">ចាប់ផ្ដើមដំណើរ</span>
+          </span>
+          <span class="tk-row">
+            <span>Phnom Penh → Siem Reap</span>
+            <span class="tk-hide-sm">Fare <span lang="km">៛</span>0 · Free</span>
+            <span class="tk-serial">Nº 0002026</span>
+          </span>
+          <svg class="tk-postmark" viewBox="0 0 140 140" aria-hidden="true">
+            <defs>
+              <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="speck"/>
+                <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="5" result="press"/>
+                <feComponentTransfer in="speck" result="speckA"><feFuncA type="discrete" tableValues="0 1 1 1 1"/></feComponentTransfer>
+                <feComponentTransfer in="press" result="pressA"><feFuncA type="linear" slope="2.6" intercept="-0.5"/></feComponentTransfer>
+                <feComposite in="SourceGraphic" in2="speckA" operator="in" result="a"/>
+                <feComposite in="a" in2="pressA" operator="in" result="b"/>
+                <feDisplacementMap in="b" in2="speck" scale="1.6"/>
+              </filter>
+              <path id="arc" d="M 22 70 A 48 48 0 0 1 118 70"/>
+            </defs>
+            <g filter="url(#ink)" fill="none" stroke="#A3283A" color="#A3283A">
+              <circle cx="70" cy="70" r="64" stroke-width="3.4"/>
+              <circle cx="70" cy="70" r="40" stroke-width="2"/>
+              <text font-family="JetBrains Mono, monospace" font-weight="700" font-size="12" letter-spacing="2.2" fill="currentColor" stroke="none">
+                <textPath href="#arc" startOffset="50%" text-anchor="middle">TISA EXPRESS</textPath>
+              </text>
+              <text x="70" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="16" fill="currentColor" stroke="none">VALID</text>
+              <text x="70" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="11" fill="currentColor" stroke="none" id="pm-date">16·XI·26</text>
+              <text x="70" y="122" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" letter-spacing="2" fill="currentColor" stroke="none">★ 2026 ★</text>
+            </g>
+          </svg>
+          <span class="tk-sheen" aria-hidden="true"></span>
+        </span>
+        <span class="tk-stub" id="stub">
+          <svg class="tk-guilloche" id="g-stub" viewBox="0 0 200 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <span class="tk-stub-inner">
+            <span>Stub</span>
+            <span class="tk-serial">Nº 0002026</span>
+            <span lang="km">សំបុត្រ</span>
+          </span>
+          <span class="tk-sheen" aria-hidden="true"></span>
+        </span>
+      </button>
+      <span class="tk-chad" id="chad" aria-hidden="true"></span>
+    </div>
+
+    <div class="after" id="after">
+      <p class="hint" id="hint">Click the ticket or press <kbd>Enter ↵</kbd></p>
+      <p id="done" hidden>Punched and torn. On the site, the train leaves now.</p>
+      <button type="button" class="btn" id="reset" hidden>New ticket</button>
+    </div>
+  </section>
+
+  <section class="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h">What changed</h2>
+    <ul>
+      <li><b>Card</b><span>The black outline and hard shadow are gone. Thin card stock with your paper scan's fibres, faded edges and a soft shadow.</span></li>
+      <li><b>Cut shape</b><span>The side notches are cut out of the card, so the page shows through, and the corners are rounded.</span></li>
+      <li><b>Stub</b><span>A conductor's stub on the right, joined by a row of perforation holes, with the serial number and សំបុត្រ printed sideways.</span></li>
+      <li><b>Security print</b><span>Fine interlaced waves behind the text, the way tickets and banknotes are printed.</span></li>
+      <li><b>Details</b><span>Tisa Express, the real route of the intro train (ភ្នំពេញ → សៀមរាប), 2nd class ថ្នាក់ទី២, fare ៛0, and a red serial number from a numbering machine.</span></li>
+      <li><b>VALID stamp</b><span>Uneven red rubber-stamp ink, with the line's name round the top and today's date.</span></li>
+      <li><b>Hover</b><span>The ticket tilts toward the pointer and light moves across the card.</span></li>
+      <li><b>Click</b><span>The conductor punches a hole (the disc of card drops out), then the stub tears off along the perforation and falls away.</span></li>
+    </ul>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function () {
+  var wrap = document.getElementById("wrap");
+  var ticket = document.getElementById("ticket");
+  var main = document.getElementById("main");
+  var stub = document.getElementById("stub");
+  var chad = document.getElementById("chad");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // security print: two families of interlaced waves
+  function guilloche(svg, w, h, n) {
+    var d = "";
+    for (var k = 0; k < n; k++) {
+      var y0 = (h / n) * (k + 0.5), a = h / n * 1.6, ph = k * 0.55;
+      for (var fam = 0; fam < 2; fam++) {
+        d += "M0 " + y0.toFixed(1);
+        for (var x = 0; x <= w; x += 8) {
+          var y = y0 + a * Math.sin(x / (fam ? 37 : 53) + ph * (fam ? -1 : 1)) * Math.cos(x / 211 + k * 0.2);
+          d += "L" + x + " " + y.toFixed(1);
+        }
+      }
+    }
+    svg.innerHTML = '<path d="' + d + '"/>';
+  }
+  guilloche(document.getElementById("g-main"), 1000, 300, 16);
+  guilloche(document.getElementById("g-stub"), 200, 300, 16);
+
+  var d = new Date();
+  var roman = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][d.getMonth()];
+  document.getElementById("pm-date").textContent = d.getDate() + "·" + roman + "·" + String(d.getFullYear()).slice(2);
+
+  // tilt toward the pointer
+  if (!reduce && window.matchMedia("(hover: hover)").matches) {
+    wrap.addEventListener("pointermove", function (e) {
+      var r = wrap.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      wrap.style.setProperty("--ry", ((px - 0.5) * 10).toFixed(2) + "deg");
+      wrap.style.setProperty("--rx", ((0.5 - py) * 9).toFixed(2) + "deg");
+      wrap.style.setProperty("--sx", (px * 100).toFixed(1) + "%");
+      wrap.style.setProperty("--sy", (py * 100).toFixed(1) + "%");
+      wrap.classList.add("is-tilting");
+    });
+    wrap.addEventListener("pointerleave", function () {
+      wrap.style.setProperty("--rx", "0deg");
+      wrap.style.setProperty("--ry", "0deg");
+      wrap.classList.remove("is-tilting");
+    });
+  }
+
+  var used = false, tl;
+  function finish() {
+    document.getElementById("hint").hidden = true;
+    document.getElementById("done").hidden = false;
+    document.getElementById("reset").hidden = false;
+  }
+  ticket.addEventListener("click", function () {
+    if (used) return;
+    used = true;
+    var w = main.offsetWidth, r = w * 0.011;
+    // the punch lands on the ticket's main part; place the falling disc over it
+    var mb = main.getBoundingClientRect(), wb = wrap.getBoundingClientRect();
+    chad.style.left = (mb.left - wb.left + mb.width * 0.82) + "px";
+    chad.style.top = (mb.top - wb.top + mb.height * 0.70) + "px";
+    chad.style.width = (r * 2.2) + "px";
+    if (!window.gsap || reduce) {
+      main.style.setProperty("--pr", r + "px");
+      stub.style.visibility = "hidden";
+      finish();
+      return;
+    }
+    tl = gsap.timeline({ onComplete: finish })
+      // the conductor's punch: the ticket jolts, a hole opens, the disc of card drops out
+      .to(ticket, { scale: 0.985, duration: 0.07, ease: "power2.in", yoyo: true, repeat: 1 })
+      .fromTo(main, { "--pr": "0px" }, { "--pr": r + "px", duration: 0.06, ease: "none" }, "<0.05")
+      .fromTo(chad, { opacity: 1, y: 0, x: 0, rotation: 0 }, { y: 140, x: 18, rotation: 220, opacity: 0, duration: 0.8, ease: "power2.in" }, "<")
+      // a beat, then the stub strains at the perforation and tears away
+      .to(stub, { x: 4, rotation: 2, transformOrigin: "0% 0%", duration: 0.14, ease: "power1.out" }, "+=0.25")
+      .to(stub, { x: -1, rotation: -1, duration: 0.06, ease: "none" })
+      .to(stub, { x: 3, rotation: 1.5, duration: 0.06, ease: "none" })
+      .to(stub, { x: 60, y: 220, rotation: 28, autoAlpha: 0, duration: 0.75, ease: "power2.in" })
+      .to(main, { rotation: -1.2, transformOrigin: "100% 50%", duration: 0.12, ease: "power2.out", yoyo: true, repeat: 1 }, "<");
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (tl) tl.kill();
+    if (window.gsap) gsap.set([stub, main, chad, ticket], { clearProps: "all" });
+    main.style.removeProperty("--pr");
+    stub.style.visibility = "";
+    chad.style.opacity = "0";
+    used = false;
+    document.getElementById("hint").hidden = false;
+    document.getElementById("done").hidden = true;
+    document.getElementById("reset").hidden = true;
+    ticket.focus();
+  });
+})();
+</script>

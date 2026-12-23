@@ -1,66 +1,57 @@
 import { languages, softSkills } from "@/lib/content";
+import { AboutZine } from "./about-zine";
 import { EducationCards } from "./education";
+import { EdgeCutout, FlowerSticker, RielNote } from "./khmer-decor";
 import { SectionTitle } from "./section-title";
+
+// One line of the soft-skills card: English on the front, Khmer on the back. Both faces share a grid cell,
+// so the text keeps the wider word's size; --i staggers the flips across the card.
+function Flip({ en, km, i, className = "" }: { en: string; km: string; i: number; className?: string }) {
+  return (
+    <span className={`flip-line ${className}`} style={{ "--i": i } as React.CSSProperties}>
+      <span className="flip-face label">{en}</span>
+      <span lang="km" className="flip-face flip-back font-km text-[14px] font-bold">
+        {km}
+      </span>
+    </span>
+  );
+}
 
 export function About() {
   return (
-    <section id="about" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
+    <section id="about" className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-24">
+      <EdgeCutout photo="face" side="right" extra="crown" />
       <SectionTitle index="01" en="About me" km="អំពីខ្ញុំ" accent="pink" />
 
       <div className="grid items-start gap-10 lg:grid-cols-2">
-        {/* zine page */}
-        <div className="brutal sticker relative bg-surface p-6 [--tilt:-0.8deg] sm:p-8">
-          <p className="font-heading text-[clamp(26px,3.4vw,40px)] leading-[1] uppercase">
-            Always learning. Always building. <span className="bg-yellow px-2 text-on-accent">Always improving.</span>
-          </p>
-          <div className="body mt-6 space-y-3 text-[15px] leading-6">
-            <p>
-              Hi, I&apos;m Tisa, a developer who loves turning ideas into reality. I&apos;m a Software Development student
-              at Norton University in Phnom Penh, Cambodia.
-            </p>
-            <p>
-              I&apos;m passionate about building modern web applications and creating meaningful digital experiences. I
-              like exploring new technologies, solving problems, and turning creative ideas into products that work well
-              and are easy to use.
-            </p>
-            <p>
-              I&apos;m a full stack developer: I build the database, the API and the interface. But frontend is my
-              strongest side and where I&apos;m most at home: user-friendly interfaces, interactive web experiences,
-              animation and modern UI/UX design. I keep sharpening both ends of the stack, and I&apos;m keen to learn new
-              technologies, especially AI.
-            </p>
-            <p>
-              I&apos;m eager to join a development team, learn from practical experience and contribute to real
-              projects. For me, development is more than writing code. It&apos;s about learning, experimenting and
-              building something that makes an impact.
-            </p>
-          </div>
-          <p lang="km" className="body-khmer mt-6 border-t-[3px] border-ink pt-5 text-ink-muted">
-            ខ្ញុំចូលចិត្តបង្កើតកម្មវិធីដែលមនុស្សប្រើបានពិតប្រាកដ។
-          </p>
-        </div>
+        {/* zine page, in English or Khmer */}
+        <AboutZine />
 
         <div className="grid content-start gap-6">
           <EducationCards />
 
-          <div className="brutal sticker mt-2 bg-surface p-5 [--tilt:0.8deg]">
-            <p className="label text-ink-muted">Soft skills</p>
+          {/* press and hold (or hover) anywhere on the card: everything flips over to Khmer */}
+          <div tabIndex={0} className="flip-card brutal sticker relative mt-2 bg-surface p-5 [--tilt:0.8deg]">
+            <FlowerSticker flower="rumduol" size="sm" className="-bottom-8 -left-3 [--flower-tilt:-10deg] sm:-bottom-10 sm:-left-8" />
+            <Flip en="Soft skills" km="ជំនាញទន់" className="text-ink-muted" i={0} />
             <ul className="mt-3 flex flex-wrap gap-2">
-              {softSkills.map((s) => (
-                <li key={s} className="tag label bg-yellow text-on-accent">
-                  {s}
+              {softSkills.map((s, i) => (
+                <li key={s.en} className="tag flip-tag bg-yellow text-on-accent">
+                  <Flip en={s.en} km={s.km} i={i + 1} />
                 </li>
               ))}
             </ul>
-            <p className="label mt-5 text-ink-muted">Languages</p>
+            <Flip en="Languages" km="ភាសា" className="mt-5 text-ink-muted" i={softSkills.length + 1} />
             <ul className="mt-3 flex flex-wrap gap-2">
-              {languages.map((l) => (
-                <li key={l} className="tag label">
-                  {l}
+              {languages.map((l, i) => (
+                <li key={l.en} className="tag flip-tag">
+                  <Flip en={l.en} km={l.km} i={softSkills.length + 2 + i} />
                 </li>
               ))}
             </ul>
           </div>
+
+          <RielNote className="mt-4 hidden justify-self-center lg:block" />
         </div>
       </div>
     </section>
