@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { siteUrl } from "@/lib/site";
 import {
   Archivo_Black,
   Caveat,
@@ -36,14 +37,7 @@ const caveat = Caveat({ variable: "--font-caveat-src", weight: ["500", "700"], s
 const signature = Mrs_Saint_Delafield({ variable: "--font-signature-src", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Sao Kuntisa (Tisa) — Junior Software Developer",
-  description:
-    "Junior software developer with a frontend specialty, and Software Development student at Norton University, Phnom Penh. Builds modern web apps end to end with React, Next.js, Laravel and Flask.",
-  openGraph: {
-    title: "Sao Kuntisa (Tisa) — Junior Software Developer",
-    description: "A developer who loves turning ideas into reality.",
-    type: "website",
-  },
+  metadataBase: new URL(siteUrl),
 };
 
 export const viewport: Viewport = {
